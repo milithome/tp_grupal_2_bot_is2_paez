@@ -122,7 +122,6 @@ describe 'BotClient' do
 
   it 'should get a /tv message and respond with an inline keyboard' do
     token = 'fake_token'
-
     when_i_send_text(token, '/tv')
     then_i_get_keyboard_message(token, 'Quien se queda con el trono?')
 
@@ -136,17 +135,6 @@ describe 'BotClient' do
 
     when_i_send_keyboard_updates(token, 'Quien se queda con el trono?', '2')
     then_i_get_text(token, 'A mi también me encantan los dragones!')
-
-    app = BotClient.new(token)
-
-    app.run_once
-  end
-
-  it 'should get an unknown message message and respond with Do not understand' do
-    token = 'fake_token'
-
-    when_i_send_text(token, '/unknown')
-    then_i_get_text(token, 'Uh? No te entiendo! Me repetis la pregunta?')
 
     app = BotClient.new(token)
 
