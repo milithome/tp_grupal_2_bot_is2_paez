@@ -54,6 +54,34 @@ class Routes
   end
 
   default do |bot, message|
-    bot.api.send_message(chat_id: message.chat.id, text: 'Ingrese el mail para registrarse')
+    Routes.procesar_registro(bot, message)
+    # bot.api.send_message(chat_id: message.chat.id, text: 'Ingrese el mail para registrarse')
+  end
+
+  def self.procesar_registro(bot, message)
+    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+
+    resultado = sistema.registrar_usuario(
+      chat_id: message.chat.id,
+      texto: message.text
+    )
+
+    bot.api.send_message(
+      chat_id: message.chat.id,
+      text: mensaje_registro(resultado)
+    )
+  end
+
+  def self.mensaje_registro(resultado)
+    case resultado
+    when :esperando_email
+      'Ingrese el mail para registrarse'
+    when :esperando_nombre
+      'Ingrese su nombre completo para registrarse'
+    when :registro_exitoso
+      'Usuario registrado correctamente'
+    else
+      'No pude procesar su solicitud. Intente nuevamente.'
+    end
   end
 end

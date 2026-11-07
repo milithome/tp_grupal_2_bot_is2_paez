@@ -76,6 +76,36 @@ def then_i_get_keyboard_message(token, message_text)
 end
 
 describe 'BotClient' do
+  around(:each) do |example|
+    api_url_original = ENV['API_URL']
+    ENV['API_URL'] = 'http://limay-api'
+
+    example.run
+  ensure
+    ENV['API_URL'] = api_url_original
+  end
+
+  let(:app) { BotClient.new(token) }
+  let(:api_url) { 'http://limay-api' }
+  let(:token) { 'fake_token' }
+
+  let!(:api_registro) do
+    stub_request(:post, "#{api_url}/registro")
+      .with(
+        body: {
+          chat_id: 141_733_544,
+          texto: 'Hola'
+        }.to_json,
+        headers: {
+          'Content-Type' => 'application/json'
+        }
+      )
+      .to_return(
+        status: 200,
+        body: { estado: 'esperando_email' }.to_json
+      )
+  end
+
   it 'should get a /version message and respond with current version' do
     token = 'fake_token'
 
@@ -139,5 +169,15 @@ describe 'BotClient' do
     app = BotClient.new(token)
 
     app.run_once
+  end
+
+  it 'inicia el registro y muestra la respuesta de la API' do
+    when_i_send_text(token, 'Hola')
+    respuesta = then_i_get_text(token, 'Ingrese el mail para registrarse')
+
+    app.run_once
+
+    expect(api_registro).to have_been_requested.once
+    expect(respuesta).to have_been_requested.once
   end
 end
