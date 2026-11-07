@@ -75,6 +75,57 @@ def then_i_get_keyboard_message(token, message_text)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def registro_inicio
+  stub_request(:post, "#{api_url}/registro")
+    .with(
+      body: {
+        chat_id: 141_733_544,
+        texto: 'Hola'
+      }.to_json,
+      headers: {
+        'Content-Type' => 'application/json'
+      }
+    )
+    .to_return(
+      status: 200,
+      body: { estado: 'esperando_email' }.to_json
+    )
+end
+
+def registro_email
+  stub_request(:post, "#{api_url}/registro")
+    .with(
+      body: {
+        chat_id: 141_733_544,
+        texto: 'usuario@gmail.com'
+      }.to_json,
+      headers: {
+        'Content-Type' => 'application/json'
+      }
+    )
+    .to_return(
+      status: 200,
+      body: { estado: 'esperando_nombre' }.to_json
+    )
+end
+
+def registro_nombre
+  stub_request(:post, "#{api_url}/registro")
+    .with(
+      body: {
+        chat_id: 141_733_544,
+        texto: 'Pepe Alvarez'
+      }.to_json,
+      headers: {
+        'Content-Type' => 'application/json'
+      }
+    )
+    .to_return(
+      status: 200,
+      body: { estado: 'registro_exitoso' }.to_json
+    )
+end
+
 describe 'BotClient' do
   around(:each) do |example|
     api_url_original = ENV['API_URL']
@@ -89,21 +140,12 @@ describe 'BotClient' do
   let(:api_url) { 'http://limay-api' }
   let(:token) { 'fake_token' }
 
-  let!(:api_registro) do
-    stub_request(:post, "#{api_url}/registro")
-      .with(
-        body: {
-          chat_id: 141_733_544,
-          texto: 'Hola'
-        }.to_json,
-        headers: {
-          'Content-Type' => 'application/json'
-        }
-      )
-      .to_return(
-        status: 200,
-        body: { estado: 'esperando_email' }.to_json
-      )
+  def ejecutar_paso(texto, respuesta_esperada)
+    yield if block_given?
+    when_i_send_text(token, texto)
+    respuesta = then_i_get_text(token, respuesta_esperada)
+    BotClient.new(token).run_once
+    expect(respuesta).to have_been_requested.once
   end
 
   it 'should get a /version message and respond with current version' do
@@ -172,12 +214,18 @@ describe 'BotClient' do
   end
 
   it 'inicia el registro y muestra la respuesta de la API' do
+    registro_inicio
     when_i_send_text(token, 'Hola')
     respuesta = then_i_get_text(token, 'Ingrese el mail para registrarse')
 
     app.run_once
 
-    expect(api_registro).to have_been_requested.once
     expect(respuesta).to have_been_requested.once
+  end
+
+  it 'registro usuario con mail y nombre completo' do
+    ejecutar_paso('Hola', 'Ingrese el mail para registrarse') { registro_inicio }
+    ejecutar_paso('usuario@gmail.com', 'Ingrese su nombre completo para registrarse') { registro_email }
+    ejecutar_paso('Pepe Alvarez', 'Usuario registrado correctamente') { registro_nombre }
   end
 end
