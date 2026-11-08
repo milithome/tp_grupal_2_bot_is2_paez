@@ -31,7 +31,9 @@ class ConectorApi
   private
 
   def procesar_respuesta(response)
-    raise ErrorRespuestaApi, "La API respondió con HTTP #{response.status}" unless response.success?
+    return :registro_invalido if response.status == 400
+
+    raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}" unless response.success?
 
     cuerpo = JSON.parse(response.body)
     estado = cuerpo['estado']
