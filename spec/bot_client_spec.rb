@@ -126,6 +126,23 @@ def registro_nombre
     )
 end
 
+def registro_invalido
+  stub_request(:post, "#{api_url}/registro")
+    .with(
+      body: {
+        chat_id: 141_733_544,
+        texto: '123abc'
+      }.to_json,
+      headers: {
+        'Content-Type' => 'application/json'
+      }
+    )
+    .to_return(
+      status: 400,
+      body: {}.to_json
+    )
+end
+
 describe 'BotClient' do
   around(:each) do |example|
     api_url_original = ENV['API_URL']
@@ -227,5 +244,14 @@ describe 'BotClient' do
     ejecutar_paso('Hola', 'Ingrese el mail para registrarse') { registro_inicio }
     ejecutar_paso('usuario@gmail.com', 'Ingrese su nombre completo para registrarse') { registro_email }
     ejecutar_paso('Pepe Alvarez', 'Usuario registrado correctamente') { registro_nombre }
+  end
+
+  it 'muestra mensaje de rechazo por registro invalido' do
+    registro_invalido
+    when_i_send_text(token, '123abc')
+    respuesta = then_i_get_text(token, 'Los datos ingresados no son válidos. Intente nuevamente')
+    app.run_once
+
+    expect(respuesta).to have_been_requested.once
   end
 end
