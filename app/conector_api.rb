@@ -1,5 +1,6 @@
 require 'faraday'
 require 'json'
+require 'debug'
 
 class ConectorApi
   ESTADOS_REGISTRO = %w[
@@ -16,7 +17,7 @@ class ConectorApi
   end
 
   def registrar_usuario(chat_id:, texto:)
-    response = @connection.post('/registro') do |request|
+    response = @connection.post('registro') do |request|
       request.body = {
         chat_id: chat_id,
         texto: texto
