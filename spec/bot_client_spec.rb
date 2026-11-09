@@ -126,6 +126,23 @@ def registro_nombre
     )
 end
 
+def email_ya_registrado
+  stub_request(:post, "#{api_url}/registro")
+    .with(
+      body: {
+        chat_id: 141_733_544,
+        texto: 'usuario@gmail.com'
+      }.to_json,
+      headers: {
+        'Content-Type' => 'application/json'
+      }
+    )
+    .to_return(
+      status: 400,
+      body: { error: 'email_repetido' }.to_json
+    )
+end
+
 def email_invalido
   stub_request(:post, "#{api_url}/registro")
     .with(
@@ -140,6 +157,23 @@ def email_invalido
     .to_return(
       status: 400,
       body: { error: 'email_invalido' }.to_json
+    )
+end
+
+def nombre_invalido
+  stub_request(:post, "#{api_url}/registro")
+    .with(
+      body: {
+        chat_id: 141_733_544,
+        texto: ''
+      }.to_json,
+      headers: {
+        'Content-Type' => 'application/json'
+      }
+    )
+    .to_return(
+      status: 400,
+      body: { error: 'nombre_invalido' }.to_json
     )
 end
 
@@ -250,6 +284,24 @@ describe 'BotClient' do
     email_invalido
     when_i_send_text(token, '123abc')
     respuesta = then_i_get_text(token, 'El mail ingresado no es válido. Intente nuevamente')
+    app.run_once
+
+    expect(respuesta).to have_been_requested.once
+  end
+
+  it 'muestra mensaje de rechazo por email ya registrado' do
+    email_ya_registrado
+    when_i_send_text(token, 'usuario@gmail.com')
+    respuesta = then_i_get_text(token, 'El mail ingresado ya está registrado. Intente nuevamente')
+    app.run_once
+
+    expect(respuesta).to have_been_requested.once
+  end
+
+  it 'muestra mensaje de rechazo por nombre invalido' do
+    nombre_invalido
+    when_i_send_text(token, '')
+    respuesta = then_i_get_text(token, 'El nombre ingresado no es válido. Intente nuevamente')
     app.run_once
 
     expect(respuesta).to have_been_requested.once

@@ -84,7 +84,7 @@ class Routes
       'Usuario registrado correctamente'
     when :email_invalido
       'El mail ingresado no es válido. Intente nuevamente'
-    when :email_ya_registrado
+    when :email_repetido
       'El mail ingresado ya está registrado. Intente nuevamente'
     when :nombre_invalido
       'El nombre ingresado no es válido. Intente nuevamente'
