@@ -126,7 +126,7 @@ def registro_nombre
     )
 end
 
-def registro_invalido
+def email_invalido
   stub_request(:post, "#{api_url}/registro")
     .with(
       body: {
@@ -139,7 +139,7 @@ def registro_invalido
     )
     .to_return(
       status: 400,
-      body: {}.to_json
+      body: { error: 'email_invalido' }.to_json
     )
 end
 
@@ -246,10 +246,10 @@ describe 'BotClient' do
     ejecutar_paso('Pepe Alvarez', 'Usuario registrado correctamente') { registro_nombre }
   end
 
-  it 'muestra mensaje de rechazo por registro invalido' do
-    registro_invalido
+  it 'muestra mensaje de rechazo por email invalido' do
+    email_invalido
     when_i_send_text(token, '123abc')
-    respuesta = then_i_get_text(token, 'Los datos ingresados no son válidos. Intente nuevamente')
+    respuesta = then_i_get_text(token, 'El mail ingresado no es válido. Intente nuevamente')
     app.run_once
 
     expect(respuesta).to have_been_requested.once

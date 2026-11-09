@@ -9,6 +9,12 @@ class ConectorApi
     registro_exitoso
   ].freeze
 
+  ERRORES_REGISTRO = %w[
+    email_invalido
+    email_repetido
+    nombre_invalido
+  ].freeze
+
   def initialize(api_url:)
     @connection = Faraday.new(url: api_url) do |faraday|
       faraday.headers['Content-Type'] = 'application/json'
@@ -32,18 +38,30 @@ class ConectorApi
   private
 
   def procesar_respuesta(response)
-    return :registro_invalido if response.status == 400
-
-    raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}" unless response.success?
-
     cuerpo = JSON.parse(response.body)
-    estado = cuerpo['estado']
 
-    raise ErrorRespuestaApi, "Estado de registro desconocido: #{estado.inspect}" unless ESTADOS_REGISTRO.include?(estado)
-
+    estado = if response.status == 400
+               procesar_error(cuerpo['error'])
+             elsif response.success?
+               procesar_estado(cuerpo['estado'])
+             else
+               raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}"
+             end
     estado.to_sym
   rescue JSON::ParserError
     raise ErrorRespuestaApi, 'La API devolvió una respuesta JSON inválida'
+  end
+
+  def procesar_estado(estado)
+    raise ErrorRespuestaApi, "Estado de registro desconocido: #{estado.inspect}" unless ESTADOS_REGISTRO.include?(estado)
+
+    estado
+  end
+
+  def procesar_error(estado)
+    raise ErrorRespuestaApi, "Error de registro desconocido: #{estado.inspect}" unless ERRORES_REGISTRO.include?(estado)
+
+    estado
   end
 end
 

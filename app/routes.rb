@@ -82,8 +82,12 @@ class Routes
       'Ingrese su nombre completo para registrarse'
     when :registro_exitoso
       'Usuario registrado correctamente'
-    when :registro_invalido
-      'Los datos ingresados no son válidos. Intente nuevamente'
+    when :email_invalido
+      'El mail ingresado no es válido. Intente nuevamente'
+    when :email_ya_registrado
+      'El mail ingresado ya está registrado. Intente nuevamente'
+    when :nombre_invalido
+      'El nombre ingresado no es válido. Intente nuevamente'
     else
       'No pude procesar su solicitud. Intente nuevamente.'
     end
