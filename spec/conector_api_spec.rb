@@ -170,5 +170,14 @@ describe ConectorApi do
       expect { conector.obtener_novedades(tipo: 'libros') }
         .to raise_error(ErrorRespuestaApi, /Tipo de novedad desconocido/)
     end
+
+    it 'levanta ErrorConexionApi si falla la conexión' do
+      stub_request(:get, "#{api_url}/novedades")
+        .with(query: { tipo: 'peliculas' })
+        .to_raise(Faraday::ConnectionFailed.new('boom'))
+
+      expect { conector.obtener_novedades(tipo: 'peliculas') }
+        .to raise_error(ErrorConexionApi, /boom/)
+    end
   end
 end

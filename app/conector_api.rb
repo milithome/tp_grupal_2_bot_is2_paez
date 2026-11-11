@@ -49,6 +49,8 @@ class ConectorApi
     end
 
     procesar_novedades(response)
+  rescue Faraday::Error => e
+    raise ErrorConexionApi, e.message
   end
 
   private
