@@ -68,6 +68,12 @@ class Routes
     )
   end
 
+  Novedades::ENCABEZADOS.values.uniq.each do |titulo|
+    on_response_to(titulo) do |bot, message|
+      bot.api.answer_callback_query(callback_query_id: message.id)
+    end
+  end
+
   default do |bot, message|
     Routes.procesar_registro(bot, message)
   end
