@@ -4,5 +4,6 @@ metadata:
   name: botconfig
 data:
   APP_MODE: production
-  LOG_LEVEL: debug
-  TELEGRAM_USERNAME: CAMBIAR
+  LOG_LEVEL: warn
+  TELEGRAM_USERNAME: limay_test_bot
+  API_URL: http://restapi:8080
