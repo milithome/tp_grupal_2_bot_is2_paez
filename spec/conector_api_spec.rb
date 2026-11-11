@@ -149,5 +149,12 @@ describe ConectorApi do
       expect { conector.obtener_novedades(tipo: 'miniseries') }
         .to raise_error(ErrorRespuestaApi, /HTTP 500/)
     end
+
+    it 'levanta ErrorRespuestaApi si la respuesta no tiene el formato esperado' do
+      stub_novedades(tipo: 'peliculas', novedades: 'no-es-un-array', mensaje: 'mensaje')
+
+      expect { conector.obtener_novedades(tipo: 'peliculas') }
+        .to raise_error(ErrorRespuestaApi, /novedades inválida/)
+    end
   end
 end

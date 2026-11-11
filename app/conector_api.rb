@@ -50,6 +50,12 @@ class ConectorApi
 
     cuerpo = JSON.parse(response.body)
 
+    unless cuerpo.is_a?(Hash) &&
+           cuerpo['novedades'].is_a?(Array) &&
+           cuerpo['mensaje'].is_a?(String)
+      raise ErrorRespuestaApi, 'La API devolvió una respuesta de novedades inválida'
+    end
+
     {
       tipo: cuerpo['tipo'],
       novedades: cuerpo['novedades'],
