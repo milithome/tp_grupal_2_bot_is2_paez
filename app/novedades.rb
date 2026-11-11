@@ -4,6 +4,7 @@ require "#{File.dirname(__FILE__)}/conector_api"
 
 class Novedades
   TEXTO_MENU = 'Novedades de la semana'.freeze
+  MENSAJE_ERROR = 'No se pudieron obtener las novedades. Intente nuevamente.'.freeze
 
   BOTONES = {
     'novedades_peliculas' => 'peliculas',
@@ -26,13 +27,21 @@ class Novedades
   end
 
   def self.procesar(bot, message)
-    tipo = BOTONES.fetch(message.data)
-    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
-    resultado = sistema.obtener_novedades(tipo: tipo)
+    responder(bot, message, mensaje_para(message.data))
+  rescue ErrorConexionApi, ErrorRespuestaApi, KeyError
+    responder(bot, message, MENSAJE_ERROR)
+  end
 
+  def self.mensaje_para(callback_data)
+    tipo = BOTONES.fetch(callback_data)
+    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+    sistema.obtener_novedades(tipo: tipo)[:mensaje]
+  end
+
+  def self.responder(bot, message, texto)
     bot.api.send_message(
       chat_id: message.message.chat.id,
-      text: resultado[:mensaje]
+      text: texto
     )
   end
 end

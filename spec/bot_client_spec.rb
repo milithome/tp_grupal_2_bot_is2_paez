@@ -256,6 +256,12 @@ describe 'BotClient' do
       )
   end
 
+  def stub_novedades_con_error(tipo)
+    stub_request(:get, "#{api_url}/novedades")
+      .with(query: { tipo: tipo })
+      .to_return(status: 500, body: '')
+  end
+
   it 'should get a /version message and respond with current version' do
     token = 'fake_token'
 
@@ -407,6 +413,25 @@ describe 'BotClient' do
     stub_novedades('peliculas', mensaje: 'No hay novedades semanales de películas.')
     when_i_send_keyboard_updates(token, 'Novedades de la semana', 'novedades_peliculas')
     respuesta = then_i_get_text(token, 'No hay novedades semanales de películas.')
+
+    app.run_once
+
+    expect(respuesta).to have_been_requested.once
+  end
+
+  it 'muestra un mensaje de error si falla la API de novedades' do
+    stub_novedades_con_error('peliculas')
+    when_i_send_keyboard_updates(token, 'Novedades de la semana', 'novedades_peliculas')
+    respuesta = then_i_get_text(token, 'No se pudieron obtener las novedades. Intente nuevamente.')
+
+    app.run_once
+
+    expect(respuesta).to have_been_requested.once
+  end
+
+  it 'muestra un mensaje de error si el botón no es válido' do
+    when_i_send_keyboard_updates(token, 'Novedades de la semana', 'novedades_desconocidas')
+    respuesta = then_i_get_text(token, 'No se pudieron obtener las novedades. Intente nuevamente.')
 
     app.run_once
 
