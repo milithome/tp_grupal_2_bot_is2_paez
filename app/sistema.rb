@@ -9,4 +9,8 @@ class Sistema
       texto: texto
     )
   end
+
+  def obtener_novedades(tipo:)
+    @conector_api.obtener_novedades(tipo: tipo)
+  end
 end

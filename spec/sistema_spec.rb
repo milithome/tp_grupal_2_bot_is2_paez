@@ -19,4 +19,16 @@ describe Sistema do
       expect(respuesta).to eq(:esperando_email)
     end
   end
+
+  describe '#obtener_novedades' do
+    it 'delega la consulta en ConectorApi' do
+      allow(conector_api).to receive(:obtener_novedades)
+        .with(tipo: 'peliculas')
+        .and_return({ tipo: 'peliculas', novedades: [], mensaje: 'Sin novedades' })
+
+      respuesta = sistema.obtener_novedades(tipo: 'peliculas')
+
+      expect(respuesta[:mensaje]).to eq('Sin novedades')
+    end
+  end
 end
