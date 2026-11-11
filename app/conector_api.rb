@@ -15,6 +15,12 @@ class ConectorApi
     nombre_invalido
   ].freeze
 
+  TIPOS_NOVEDADES = %w[
+    peliculas
+    series
+    miniseries
+  ].freeze
+
   def initialize(api_url:)
     @connection = Faraday.new(url: api_url) do |faraday|
       faraday.headers['Content-Type'] = 'application/json'
@@ -36,6 +42,8 @@ class ConectorApi
   end
 
   def obtener_novedades(tipo:)
+    raise ErrorRespuestaApi, "Tipo de novedad desconocido: #{tipo.inspect}" unless TIPOS_NOVEDADES.include?(tipo)
+
     response = @connection.get('novedades') do |request|
       request.params['tipo'] = tipo
     end

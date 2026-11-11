@@ -165,5 +165,10 @@ describe ConectorApi do
       expect { conector.obtener_novedades(tipo: 'peliculas') }
         .to raise_error(ErrorRespuestaApi, /JSON inválida/)
     end
+
+    it 'levanta ErrorRespuestaApi si el tipo no es válido' do
+      expect { conector.obtener_novedades(tipo: 'libros') }
+        .to raise_error(ErrorRespuestaApi, /Tipo de novedad desconocido/)
+    end
   end
 end
