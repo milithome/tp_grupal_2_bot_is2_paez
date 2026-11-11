@@ -46,6 +46,8 @@ class ConectorApi
   private
 
   def procesar_novedades(response)
+    raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}" unless response.success?
+
     cuerpo = JSON.parse(response.body)
 
     {

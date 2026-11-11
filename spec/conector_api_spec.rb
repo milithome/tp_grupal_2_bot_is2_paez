@@ -140,5 +140,14 @@ describe ConectorApi do
       expect(resultado[:novedades]).to eq([])
       expect(resultado[:mensaje]).to eq(mensaje_sin_novedades)
     end
+
+    it 'levanta ErrorRespuestaApi si la API responde con error' do
+      stub_request(:get, "#{api_url}/novedades")
+        .with(query: { tipo: 'miniseries' })
+        .to_return(status: 500, body: '')
+
+      expect { conector.obtener_novedades(tipo: 'miniseries') }
+        .to raise_error(ErrorRespuestaApi, /HTTP 500/)
+    end
   end
 end
