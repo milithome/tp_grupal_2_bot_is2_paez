@@ -59,12 +59,7 @@ class ConectorApi
     raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}" unless response.success?
 
     cuerpo = JSON.parse(response.body)
-
-    unless cuerpo.is_a?(Hash) &&
-           cuerpo['novedades'].is_a?(Array) &&
-           cuerpo['mensaje'].is_a?(String)
-      raise ErrorRespuestaApi, 'La API devolvió una respuesta de novedades inválida'
-    end
+    validar_novedades(cuerpo)
 
     {
       tipo: cuerpo['tipo'],
@@ -73,6 +68,14 @@ class ConectorApi
     }
   rescue JSON::ParserError
     raise ErrorRespuestaApi, 'La API devolvió una respuesta JSON inválida'
+  end
+
+  def validar_novedades(cuerpo)
+    return if cuerpo.is_a?(Hash) &&
+              cuerpo['novedades'].is_a?(Array) &&
+              cuerpo['mensaje'].is_a?(String)
+
+    raise ErrorRespuestaApi, 'La API devolvió una respuesta de novedades inválida'
   end
 
   def procesar_respuesta(response)
