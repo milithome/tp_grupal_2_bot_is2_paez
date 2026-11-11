@@ -94,4 +94,51 @@ describe ConectorApi do
     expect(resultado).to eq(:nombre_invalido)
     expect(nombre_invalido).to have_been_requested.once
   end
+
+  describe '#obtener_novedades' do
+    let(:pelicula) do
+      {
+        'id_contenido' => 'P1111',
+        'titulo' => 'Volver al futuro',
+        'genero' => 'Ciencia ficción',
+        'anio' => 1985,
+        'fecha_alta' => '2026-11-06'
+      }
+    end
+
+    let(:mensaje) do
+      "Novedades de películas de la semana:\n1. Volver al futuro (1985)"
+    end
+
+    def stub_novedades(tipo:, novedades:, mensaje:)
+      stub_request(:get, "#{api_url}/novedades")
+        .with(query: { tipo: tipo })
+        .to_return(
+          status: 200,
+          body: {
+            tipo: tipo,
+            novedades: novedades,
+            mensaje: mensaje
+          }.to_json
+        )
+    end
+
+    it 'devuelve las novedades de películas' do
+      stub_novedades(tipo: 'peliculas', novedades: [pelicula], mensaje: mensaje)
+
+      resultado = conector.obtener_novedades(tipo: 'peliculas')
+
+      expect(resultado).to eq({ tipo: 'peliculas', novedades: [pelicula], mensaje: mensaje })
+    end
+
+    it 'devuelve una lista vacía y el mensaje cuando no hay novedades' do
+      mensaje_sin_novedades = 'No hay novedades semanales de series.'
+      stub_novedades(tipo: 'series', novedades: [], mensaje: mensaje_sin_novedades)
+
+      resultado = conector.obtener_novedades(tipo: 'series')
+
+      expect(resultado[:novedades]).to eq([])
+      expect(resultado[:mensaje]).to eq(mensaje_sin_novedades)
+    end
+  end
 end

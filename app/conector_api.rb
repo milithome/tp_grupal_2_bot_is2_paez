@@ -35,7 +35,25 @@ class ConectorApi
     raise ErrorConexionApi, e.message
   end
 
+  def obtener_novedades(tipo:)
+    response = @connection.get('novedades') do |request|
+      request.params['tipo'] = tipo
+    end
+
+    procesar_novedades(response)
+  end
+
   private
+
+  def procesar_novedades(response)
+    cuerpo = JSON.parse(response.body)
+
+    {
+      tipo: cuerpo['tipo'],
+      novedades: cuerpo['novedades'],
+      mensaje: cuerpo['mensaje']
+    }
+  end
 
   def procesar_respuesta(response)
     cuerpo = JSON.parse(response.body)
