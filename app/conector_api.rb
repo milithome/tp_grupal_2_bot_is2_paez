@@ -61,6 +61,8 @@ class ConectorApi
       novedades: cuerpo['novedades'],
       mensaje: cuerpo['mensaje']
     }
+  rescue JSON::ParserError
+    raise ErrorRespuestaApi, 'La API devolvió una respuesta JSON inválida'
   end
 
   def procesar_respuesta(response)

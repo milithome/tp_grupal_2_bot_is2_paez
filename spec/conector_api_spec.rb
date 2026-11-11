@@ -156,5 +156,14 @@ describe ConectorApi do
       expect { conector.obtener_novedades(tipo: 'peliculas') }
         .to raise_error(ErrorRespuestaApi, /novedades inválida/)
     end
+
+    it 'levanta ErrorRespuestaApi si el JSON es inválido' do
+      stub_request(:get, "#{api_url}/novedades")
+        .with(query: { tipo: 'peliculas' })
+        .to_return(status: 200, body: 'esto no es json')
+
+      expect { conector.obtener_novedades(tipo: 'peliculas') }
+        .to raise_error(ErrorRespuestaApi, /JSON inválida/)
+    end
   end
 end
