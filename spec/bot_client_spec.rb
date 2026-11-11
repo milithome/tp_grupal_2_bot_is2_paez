@@ -224,6 +224,38 @@ describe 'BotClient' do
     expect(respuesta).to have_been_requested.once
   end
 
+  def mensaje_novedades_peliculas
+    [
+      'Novedades de películas de la semana:',
+      '1. Volver al futuro (1985)',
+      '2. Volver al futuro II (1989)',
+      '3. Volver al futuro III (1990)',
+      '4. Cortocircuito (1986)',
+      '5. Cortocircuito 2 (1988)'
+    ].join("\n")
+  end
+
+  def mensaje_novedades_series
+    "Novedades de series de la semana:\n1. House of the Dragon - Temporada 1, Capítulo 1"
+  end
+
+  def mensaje_novedades_miniseries
+    "Novedades de miniseries de la semana:\n1. Chernobyl - Capítulo 1"
+  end
+
+  def stub_novedades(tipo, mensaje:, novedades: [])
+    stub_request(:get, "#{api_url}/novedades")
+      .with(query: { tipo: tipo })
+      .to_return(
+        status: 200,
+        body: {
+          tipo: tipo,
+          novedades: novedades,
+          mensaje: mensaje
+        }.to_json
+      )
+  end
+
   it 'should get a /version message and respond with current version' do
     token = 'fake_token'
 
@@ -336,6 +368,46 @@ describe 'BotClient' do
     nombre_invalido
     when_i_send_text(token, '')
     respuesta = then_i_get_text(token, 'El nombre ingresado no es válido. Intente nuevamente')
+    app.run_once
+
+    expect(respuesta).to have_been_requested.once
+  end
+
+  it 'muestra las novedades de películas al presionar el botón' do
+    stub_novedades('peliculas', mensaje: mensaje_novedades_peliculas)
+    when_i_send_keyboard_updates(token, 'Novedades de la semana', 'novedades_peliculas')
+    respuesta = then_i_get_text(token, mensaje_novedades_peliculas)
+
+    app.run_once
+
+    expect(respuesta).to have_been_requested.once
+  end
+
+  it 'muestra las novedades de series al presionar el botón' do
+    stub_novedades('series', mensaje: mensaje_novedades_series)
+    when_i_send_keyboard_updates(token, 'Novedades de la semana', 'novedades_series')
+    respuesta = then_i_get_text(token, mensaje_novedades_series)
+
+    app.run_once
+
+    expect(respuesta).to have_been_requested.once
+  end
+
+  it 'muestra las novedades de miniseries al presionar el botón' do
+    stub_novedades('miniseries', mensaje: mensaje_novedades_miniseries)
+    when_i_send_keyboard_updates(token, 'Novedades de la semana', 'novedades_miniseries')
+    respuesta = then_i_get_text(token, mensaje_novedades_miniseries)
+
+    app.run_once
+
+    expect(respuesta).to have_been_requested.once
+  end
+
+  it 'muestra el mensaje cuando no hay novedades' do
+    stub_novedades('peliculas', mensaje: 'No hay novedades semanales de películas.')
+    when_i_send_keyboard_updates(token, 'Novedades de la semana', 'novedades_peliculas')
+    respuesta = then_i_get_text(token, 'No hay novedades semanales de películas.')
+
     app.run_once
 
     expect(respuesta).to have_been_requested.once

@@ -3,22 +3,9 @@ require "#{File.dirname(__FILE__)}/../lib/version"
 require "#{File.dirname(__FILE__)}/tv/series"
 require "#{File.dirname(__FILE__)}/sistema"
 require "#{File.dirname(__FILE__)}/conector_api"
+require "#{File.dirname(__FILE__)}/novedades"
 
 class Routes
-  TEXTO_MENU_NOVEDADES = 'Novedades de la semana'.freeze
-
-  NOVEDADES_BOTONES = {
-    'novedades_peliculas' => 'peliculas',
-    'novedades_series' => 'series',
-    'novedades_miniseries' => 'miniseries'
-  }.freeze
-
-  NOVEDADES_ETIQUETAS = {
-    'peliculas' => 'Películas',
-    'series' => 'Series',
-    'miniseries' => 'Miniseries'
-  }.freeze
-
   include Routing
 
   on_message '/start' do |bot, message|
@@ -46,6 +33,10 @@ class Routes
     bot.api.send_message(chat_id: message.chat.id, text: 'Quien se queda con el trono?', reply_markup: markup)
   end
 
+  on_response_to Novedades::TEXTO_MENU do |bot, message|
+    Novedades.procesar(bot, message)
+  end
+
   on_message '/busqueda_centro' do |bot, message|
     kb = [[
       Telegram::Bot::Types::KeyboardButton.new(text: 'Compartime tu ubicacion', request_location: true)
@@ -70,21 +61,15 @@ class Routes
   end
 
   on_message '/novedades' do |bot, message|
-    kb = NOVEDADES_BOTONES.map do |callback_data, tipo|
-      [Telegram::Bot::Types::InlineKeyboardButton.new(text: NOVEDADES_ETIQUETAS[tipo], callback_data: callback_data)]
-    end
-    markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: kb)
-
     bot.api.send_message(
       chat_id: message.chat.id,
-      text: TEXTO_MENU_NOVEDADES,
-      reply_markup: markup
+      text: Novedades::TEXTO_MENU,
+      reply_markup: Novedades.teclado
     )
   end
 
   default do |bot, message|
     Routes.procesar_registro(bot, message)
-    # bot.api.send_message(chat_id: message.chat.id, text: 'Ingrese el mail para registrarse')
   end
 
   def self.procesar_registro(bot, message)
