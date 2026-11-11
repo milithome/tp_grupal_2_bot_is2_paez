@@ -75,6 +75,21 @@ def then_i_get_keyboard_message(token, message_text)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def then_i_get_novedades_menu(token)
+  body = { "ok": true,
+           "result": { "message_id": 12,
+                       "from": { "id": 715_612_264, "is_bot": true, "first_name": 'fiuba-memo2-prueba', "username": 'fiuba_memo2_bot' },
+                       "chat": { "id": 141_733_544, "first_name": 'Emilio', "last_name": 'Gutter', "username": 'egutter', "type": 'private' },
+                       "date": 1_557_782_999,
+                       "text": 'Novedades de la semana' } }
+
+  stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+    .with(body: { 'chat_id' => '141733544',
+                  'text' => 'Novedades de la semana',
+                  'reply_markup' => novedades_menu.to_json })
+    .to_return(status: 200, body: body.to_json, headers: {})
+end
+
 def registro_inicio
   stub_request(:post, "#{api_url}/registro")
     .with(
@@ -177,6 +192,16 @@ def nombre_invalido
     )
 end
 
+def novedades_menu
+  Telegram::Bot::Types::InlineKeyboardMarkup.new(
+    inline_keyboard: [
+      [Telegram::Bot::Types::InlineKeyboardButton.new(text: 'Películas', callback_data: 'novedades_peliculas')],
+      [Telegram::Bot::Types::InlineKeyboardButton.new(text: 'Series', callback_data: 'novedades_series')],
+      [Telegram::Bot::Types::InlineKeyboardButton.new(text: 'Miniseries', callback_data: 'novedades_miniseries')]
+    ]
+  )
+end
+
 describe 'BotClient' do
   around(:each) do |example|
     api_url_original = ENV['API_URL']
@@ -251,6 +276,15 @@ describe 'BotClient' do
     app = BotClient.new(token)
 
     app.run_once
+  end
+
+  it 'should get a /novedades message and respond with the novedades menu' do
+    when_i_send_text(token, '/novedades')
+    respuesta = then_i_get_novedades_menu(token)
+
+    app.run_once
+
+    expect(respuesta).to have_been_requested.once
   end
 
   it 'should get a "Quien se queda con el trono?" message and respond with' do

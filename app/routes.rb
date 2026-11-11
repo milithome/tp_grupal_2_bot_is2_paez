@@ -5,6 +5,20 @@ require "#{File.dirname(__FILE__)}/sistema"
 require "#{File.dirname(__FILE__)}/conector_api"
 
 class Routes
+  TEXTO_MENU_NOVEDADES = 'Novedades de la semana'.freeze
+
+  NOVEDADES_BOTONES = {
+    'novedades_peliculas' => 'peliculas',
+    'novedades_series' => 'series',
+    'novedades_miniseries' => 'miniseries'
+  }.freeze
+
+  NOVEDADES_ETIQUETAS = {
+    'peliculas' => 'Películas',
+    'series' => 'Series',
+    'miniseries' => 'Miniseries'
+  }.freeze
+
   include Routing
 
   on_message '/start' do |bot, message|
@@ -53,6 +67,19 @@ class Routes
 
   on_message '/version' do |bot, message|
     bot.api.send_message(chat_id: message.chat.id, text: Version.current)
+  end
+
+  on_message '/novedades' do |bot, message|
+    kb = NOVEDADES_BOTONES.map do |callback_data, tipo|
+      [Telegram::Bot::Types::InlineKeyboardButton.new(text: NOVEDADES_ETIQUETAS[tipo], callback_data: callback_data)]
+    end
+    markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: kb)
+
+    bot.api.send_message(
+      chat_id: message.chat.id,
+      text: TEXTO_MENU_NOVEDADES,
+      reply_markup: markup
+    )
   end
 
   default do |bot, message|
