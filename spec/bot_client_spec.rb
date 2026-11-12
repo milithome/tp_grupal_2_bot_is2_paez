@@ -90,6 +90,29 @@ def then_i_get_novedades_menu(token)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def then_i_get_novedades_con_leyenda(token, texto:, filas:)
+  body = { "ok": true,
+           "result": { "message_id": 12,
+                       "from": { "id": 715_612_264, "is_bot": true, "first_name": 'fiuba-memo2-prueba', "username": 'fiuba_memo2_bot' },
+                       "chat": { "id": 141_733_544, "first_name": 'Emilio', 'last_name' => 'Gutter', 'username' => 'egutter', 'type' => 'private' },
+                       "date": 1_557_782_999,
+                       "text": texto } }
+
+  reply_markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(
+    inline_keyboard: filas.map do |fila|
+      fila.map do |label|
+        Telegram::Bot::Types::InlineKeyboardButton.new(text: label, callback_data: 'novedad')
+      end
+    end
+  )
+
+  stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+    .with(body: { 'chat_id' => '141733544',
+                  'text' => texto,
+                  'reply_markup' => reply_markup.to_json })
+    .to_return(status: 200, body: body.to_json, headers: {})
+end
+
 def registro_inicio
   stub_request(:post, "#{api_url}/registro")
     .with(
@@ -215,6 +238,28 @@ describe 'BotClient' do
   let(:app) { BotClient.new(token) }
   let(:api_url) { 'http://limay-api' }
   let(:token) { 'fake_token' }
+
+  def novedades_series
+    [
+      { 'titulo' => 'House of the Dragon', 'temporada' => '1', 'cap' => '1' },
+      { 'titulo' => 'Stranger Things', 'temporada' => '4', 'cap' => '9' }
+    ]
+  end
+
+  def novedades_miniseries
+    [
+      { 'titulo' => 'Chernobyl', 'cap' => '1' },
+      { 'titulo' => "The Queen's Gambit", 'cap' => '3' }
+    ]
+  end
+
+  def leyenda_series
+    "Últimos capítulos agregados:\n(T: temporada. C: capítulo)"
+  end
+
+  def leyenda_miniseries
+    "Últimos capítulos agregados:\n(C: capítulo)"
+  end
 
   def ejecutar_paso(texto, respuesta_esperada)
     yield if block_given?
@@ -406,6 +451,22 @@ describe 'BotClient' do
 
     app.run_once
 
+    expect(respuesta).to have_been_requested.once
+  end
+
+  it 'muestra la leyenda de T y C al listar novedades de series' do
+    stub_novedades('series', mensaje: mensaje_novedades_series, novedades: novedades_series)
+    when_i_send_keyboard_updates(token, 'Novedades de la semana', 'novedades_series')
+    respuesta = then_i_get_novedades_con_leyenda(token, texto: leyenda_series, filas: [['House of the Dragon (T1C1)', 'Stranger Things (T4C9)']])
+    app.run_once
+    expect(respuesta).to have_been_requested.once
+  end
+
+  it 'muestra la leyenda de C al listar novedades de miniseries' do
+    stub_novedades('miniseries', mensaje: mensaje_novedades_miniseries, novedades: novedades_miniseries)
+    when_i_send_keyboard_updates(token, 'Novedades de la semana', 'novedades_miniseries')
+    respuesta = then_i_get_novedades_con_leyenda(token, texto: leyenda_miniseries, filas: [['Chernobyl (C1)', "The Queen's Gambit (C3)"]])
+    app.run_once
     expect(respuesta).to have_been_requested.once
   end
 

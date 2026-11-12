@@ -74,6 +74,10 @@ class Routes
     end
   end
 
+  on_response_to('Últimos capítulos agregados:') do |bot, message|
+    bot.api.answer_callback_query(callback_query_id: message.id)
+  end
+
   default do |bot, message|
     Routes.procesar_registro(bot, message)
   end

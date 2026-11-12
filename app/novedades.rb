@@ -8,8 +8,8 @@ class Novedades
 
   ENCABEZADOS = {
     'peliculas' => 'Últimas películas agregadas:',
-    'series' => 'Últimos capítulos agregados:',
-    'miniseries' => 'Últimos capítulos agregados:'
+    'series' => "Últimos capítulos agregados:\n(T: temporada. C: capítulo)",
+    'miniseries' => "Últimos capítulos agregados:\n(C: capítulo)"
   }.freeze
 
   BOTONES = {
@@ -63,14 +63,20 @@ class Novedades
   end
 
   def self.descripcion(tipo, novedad)
+    titulo = acortar(novedad['titulo'], 35)
+
     case tipo
     when 'peliculas'
-      novedad['titulo']
+      titulo
     when 'series'
-      "#{novedad['titulo']} - Temp. #{novedad['temporada']}, Cap. #{novedad['cap']}"
+      "#{titulo} (T#{novedad['temporada']}C#{novedad['cap']})"
     else
-      "#{novedad['titulo']} - Cap. #{novedad['cap']}"
+      "#{titulo} (C#{novedad['cap']})"
     end
+  end
+
+  def self.acortar(texto, max)
+    texto.length > max ? "#{texto[0, max - 1]}…" : texto
   end
 
   def self.enviar(bot, message, respuesta)
