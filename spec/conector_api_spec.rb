@@ -277,5 +277,11 @@ describe ConectorApi do
 
       expect(calificar).to eq(estado: :contenido_no_existe)
     end
+
+    it 'levanta ErrorRespuestaApi si la respuesta exitosa no trae mensaje' do
+      stub_calificacion(status: 201, body: { resultado: 'calificacion_registrada' })
+
+      expect { calificar }.to raise_error(ErrorRespuestaApi, /calificación inválida/)
+    end
   end
 end

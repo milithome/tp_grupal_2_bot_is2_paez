@@ -19,13 +19,35 @@ class ConectorCalificaciones
       }.to_json
     end
 
+    procesar_calificacion(response)
+  end
+
+  private
+
+  def procesar_calificacion(response)
     cuerpo = JSON.parse(response.body)
 
-    return { estado: :calificacion_registrada, mensaje: cuerpo['mensaje'] } if response.success?
+    if response.success?
+      return {
+        estado: :calificacion_registrada,
+        mensaje: validar_mensaje_calificacion!(cuerpo)
+      }
+    end
 
     error_esperado = ERRORES_CALIFICACION[response.status]
     return { estado: error_esperado.to_sym } if error_esperado && cuerpo['error'] == error_esperado
 
     raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}"
+  end
+
+  def validar_mensaje_calificacion!(cuerpo)
+    mensaje = cuerpo['mensaje']
+
+    unless cuerpo['resultado'] == 'calificacion_registrada' &&
+           mensaje.is_a?(String) && !mensaje.strip.empty?
+      raise ErrorRespuestaApi, 'La API devolvió una respuesta de calificación inválida'
+    end
+
+    mensaje
   end
 end
