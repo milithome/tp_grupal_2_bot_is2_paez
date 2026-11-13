@@ -2,6 +2,7 @@ module Routing
   @message_handlers = {}
   @regex_message_handlers = {}
   @callback_query_handlers = {}
+  @callback_data_handlers = {}
   @callback_location_handler = nil
 
   DEFAULT = '_default_handler_'.freeze
@@ -24,6 +25,10 @@ module Routing
 
   def self.callback_location_handler=(handler)
     @callback_location_handler = handler
+  end
+
+  def self.callback_data_handlers
+    @callback_data_handlers
   end
 
   def self.included(clazz)
@@ -56,6 +61,10 @@ module Routing
 
     def on_location_response(&block)
       Routing.callback_location_handler = block
+    end
+
+    def on_callback_data_pattern(expected_data_regex, &block)
+      Routing.callback_data_handlers[expected_data_regex] = block
     end
 
     def default(&block)
