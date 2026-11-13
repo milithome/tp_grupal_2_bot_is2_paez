@@ -15,6 +15,9 @@ class ConectorCalificaciones
     end
 
     cuerpo = JSON.parse(response.body)
-    { estado: :calificacion_registrada, mensaje: cuerpo['mensaje'] }
+
+    return { estado: :calificacion_registrada, mensaje: cuerpo['mensaje'] } if response.success?
+
+    raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}"
   end
 end

@@ -259,5 +259,11 @@ describe ConectorApi do
 
       expect(calificar).to eq(estado: :calificacion_registrada, mensaje: mensaje)
     end
+
+    it 'levanta ErrorRespuestaApi si la API responde con un error inesperado' do
+      stub_calificacion(status: 500, body: {})
+
+      expect { calificar }.to raise_error(ErrorRespuestaApi, /HTTP 500/)
+    end
   end
 end
