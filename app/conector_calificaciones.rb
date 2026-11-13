@@ -18,6 +18,8 @@ class ConectorCalificaciones
 
     return { estado: :calificacion_registrada, mensaje: cuerpo['mensaje'] } if response.success?
 
+    return { estado: :calificacion_invalida } if response.status == 400 && cuerpo['error'] == 'calificacion_invalida'
+
     raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}"
   end
 end

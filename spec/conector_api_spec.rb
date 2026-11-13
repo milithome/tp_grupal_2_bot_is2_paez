@@ -265,5 +265,11 @@ describe ConectorApi do
 
       expect { calificar }.to raise_error(ErrorRespuestaApi, /HTTP 500/)
     end
+
+    it 'devuelve calificacion_invalida cuando la API rechaza el puntaje' do
+      stub_calificacion(status: 400, body: { error: 'calificacion_invalida' })
+
+      expect(calificar).to eq(estado: :calificacion_invalida)
+    end
   end
 end
