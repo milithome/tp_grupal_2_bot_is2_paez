@@ -254,8 +254,7 @@ describe ConectorApi do
       )
     end
 
-    it 'devuelve el estado y el mensaje cuando la API registra la calificación',
-       pending: 'pendiente de implementación' do
+    it 'devuelve el estado y el mensaje cuando la API registra la calificación' do
       stub_calificacion_exitosa(mensaje)
 
       expect(calificar).to eq(estado: :calificacion_registrada, mensaje: mensaje)

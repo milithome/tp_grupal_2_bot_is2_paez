@@ -1,6 +1,7 @@
 require 'faraday'
 require 'json'
 require 'debug'
+require "#{File.dirname(__FILE__)}/conector_calificaciones"
 
 class ConectorApi
   ESTADOS_REGISTRO = %w[
@@ -26,6 +27,8 @@ class ConectorApi
       faraday.headers['Content-Type'] = 'application/json'
       faraday.headers['Accept'] = 'application/json'
     end
+
+    @calificaciones = ConectorCalificaciones.new(@connection)
   end
 
   def registrar_usuario(chat_id:, texto:)
@@ -67,6 +70,12 @@ class ConectorApi
     raise ErrorConexionApi, e.message
   rescue JSON::ParserError
     raise ErrorRespuestaApi, 'La API devolvió una respuesta JSON inválida'
+  end
+
+  def calificar_contenido(chat_id:, id_contenido:, calificacion:)
+    @calificaciones.calificar_contenido(
+      chat_id: chat_id, id_contenido: id_contenido, calificacion: calificacion
+    )
   end
 
   private
