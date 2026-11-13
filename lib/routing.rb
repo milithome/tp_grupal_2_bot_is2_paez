@@ -19,16 +19,16 @@ module Routing
     @callback_query_handlers
   end
 
+  def self.callback_data_handlers
+    @callback_data_handlers
+  end
+
   def self.callback_location_handler
     @callback_location_handler
   end
 
   def self.callback_location_handler=(handler)
     @callback_location_handler = handler
-  end
-
-  def self.callback_data_handlers
-    @callback_data_handlers
   end
 
   def self.included(clazz)
@@ -42,7 +42,7 @@ module Routing
     if !handler.nil?
       handler.call(bot, message, named_captures)
     else
-      (handler || default_handler(message)).call(bot, message)
+      default_handler(message).call(bot, message)
     end
   end
 
@@ -83,11 +83,21 @@ module Routing
         Routing.callback_location_handler
       end
     when Telegram::Bot::Types::CallbackQuery
-      Routing.callback_query_handlers[message.message.text]
+      Routing.callback_query_handlers[message.message.text] ||
+        find_callback_data_handler(message)
     end
   end
 
+  def find_callback_data_handler(message)
+    _regex, handler = Routing.callback_data_handlers.find do |regex, _block|
+      message.data.to_s.match?(regex)
+    end
+    handler
+  end
+
   def find_regex_handler_for(message)
+    return unless message.respond_to?(:text)
+
     message_text = message.text
     regex, handler = Routing.regex_message_handlers.find do |regex, _block|
       message_text =~ regex
