@@ -271,5 +271,11 @@ describe ConectorApi do
 
       expect(calificar).to eq(estado: :calificacion_invalida)
     end
+
+    it 'devuelve contenido_no_existe cuando el contenido no existe' do
+      stub_calificacion(status: 404, body: { error: 'contenido_no_existe' })
+
+      expect(calificar).to eq(estado: :contenido_no_existe)
+    end
   end
 end

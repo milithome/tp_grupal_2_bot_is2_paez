@@ -20,6 +20,8 @@ class ConectorCalificaciones
 
     return { estado: :calificacion_invalida } if response.status == 400 && cuerpo['error'] == 'calificacion_invalida'
 
+    return { estado: :contenido_no_existe } if response.status == 404 && cuerpo['error'] == 'contenido_no_existe'
+
     raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}"
   end
 end
