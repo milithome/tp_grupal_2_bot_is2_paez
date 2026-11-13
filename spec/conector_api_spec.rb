@@ -210,4 +210,55 @@ describe ConectorApi do
       expect(conector.usuario_registrado?(chat_id: 141_733_544)).to be(false)
     end
   end
+
+  describe '#calificar_contenido' do
+    let(:mensaje) { 'Calificaste con 4/5 la película Matrix.' }
+
+    def chat_id
+      141_733_544
+    end
+
+    def id_contenido
+      'P001'
+    end
+
+    def calificacion
+      4
+    end
+
+    def stub_calificacion(status:, body:)
+      stub_request(:post, "#{api_url}/calificaciones")
+        .with(
+          body: {
+            chat_id: chat_id,
+            id_contenido: id_contenido,
+            calificacion: calificacion
+          }.to_json,
+          headers: { 'Content-Type' => 'application/json' }
+        )
+        .to_return(status: status, body: body.to_json)
+    end
+
+    def stub_calificacion_exitosa(confirmacion)
+      stub_calificacion(
+        status: 201,
+        body: { resultado: 'calificacion_registrada', mensaje: confirmacion }
+      )
+    end
+
+    def calificar
+      conector.calificar_contenido(
+        chat_id: chat_id,
+        id_contenido: id_contenido,
+        calificacion: calificacion
+      )
+    end
+
+    it 'devuelve el estado y el mensaje cuando la API registra la calificación',
+       pending: 'pendiente de implementación' do
+      stub_calificacion_exitosa(mensaje)
+
+      expect(calificar).to eq(estado: :calificacion_registrada, mensaje: mensaje)
+    end
+  end
 end
