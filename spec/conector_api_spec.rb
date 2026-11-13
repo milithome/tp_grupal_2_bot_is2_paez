@@ -82,6 +82,14 @@ describe ConectorApi do
       )
   end
 
+  def usuario_no_registrado
+    stub_request(:get, "#{api_url}/usuarios/141733544/registrado")
+      .to_return(
+        status: 200,
+        body: { registrado: false }.to_json
+      )
+  end
+
   it 'devuelve email_invalido cuando la API recibe formato erróneo de email' do
     email_invalido
     resultado = conector.registrar_usuario(chat_id: 141_733_544, texto: '123abc')
@@ -194,6 +202,12 @@ describe ConectorApi do
       usuario_registrado
 
       expect(conector.usuario_registrado?(chat_id: 141_733_544)).to be(true)
+    end
+
+    it 'devuelve false cuando la API informa que el usuario no esta registrado' do
+      usuario_no_registrado
+
+      expect(conector.usuario_registrado?(chat_id: 141_733_544)).to be(false)
     end
   end
 end
