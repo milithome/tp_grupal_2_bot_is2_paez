@@ -74,6 +74,14 @@ describe ConectorApi do
       )
   end
 
+  def usuario_registrado
+    stub_request(:get, "#{api_url}/usuarios/141733544/registrado")
+      .to_return(
+        status: 200,
+        body: { registrado: true }.to_json
+      )
+  end
+
   it 'devuelve email_invalido cuando la API recibe formato erróneo de email' do
     email_invalido
     resultado = conector.registrar_usuario(chat_id: 141_733_544, texto: '123abc')
@@ -178,6 +186,14 @@ describe ConectorApi do
 
       expect { conector.obtener_novedades(tipo: 'peliculas') }
         .to raise_error(ErrorConexionApi, /boom/)
+    end
+  end
+
+  describe '#usuario_registrado?' do
+    it 'devuelve true cuando la API informa que el usuario esta registrado' do
+      usuario_registrado
+
+      expect(conector.usuario_registrado?(chat_id: 141_733_544)).to be(true)
     end
   end
 end

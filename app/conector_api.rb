@@ -53,6 +53,22 @@ class ConectorApi
     raise ErrorConexionApi, e.message
   end
 
+  def usuario_registrado?(chat_id:)
+    response = @connection.get("usuarios/#{chat_id}/registrado")
+
+    raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}" unless response.success?
+
+    cuerpo = JSON.parse(response.body)
+
+    raise ErrorRespuestaApi, 'La API devolvió una respuesta de registro inválida' unless cuerpo.is_a?(Hash) && [true, false].include?(cuerpo['registrado'])
+
+    cuerpo['registrado']
+  rescue Faraday::Error => e
+    raise ErrorConexionApi, e.message
+  rescue JSON::ParserError
+    raise ErrorRespuestaApi, 'La API devolvió una respuesta JSON inválida'
+  end
+
   private
 
   def procesar_novedades(response)
