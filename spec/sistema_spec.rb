@@ -31,4 +31,15 @@ describe Sistema do
       expect(respuesta[:mensaje]).to eq('Sin novedades')
     end
   end
+
+  describe '#usuario_registrado?' do
+    it 'consulta al conector si el usuario está registrado' do
+      conector_api = instance_double(ConectorApi)
+      sistema = described_class.new(conector_api)
+
+      allow(conector_api).to receive(:usuario_registrado?).with(chat_id: 141_733_544).and_return(true)
+
+      expect(sistema.usuario_registrado?(chat_id: 141_733_544)).to be(true)
+    end
+  end
 end
