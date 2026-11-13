@@ -79,6 +79,11 @@ class Routes
   end
 
   default do |bot, message|
+    # sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+
+    # if sistema.usuario_registrado?(chat_id: message.chat_id)
+    #  mostrar_menu(bot, message)
+    # else
     Routes.procesar_registro(bot, message)
   end
 
