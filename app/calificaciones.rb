@@ -1,9 +1,30 @@
+require 'telegram/bot'
+require "#{File.dirname(__FILE__)}/sistema"
+require "#{File.dirname(__FILE__)}/conector_api"
+
 class Calificaciones
   PATRON_CALLBACK = /\Acalificar:(?<id_contenido>[PMS]\d+):(?<puntaje>[1-5])\z/
 
   def self.procesar(bot, message)
     bot.api.answer_callback_query(callback_query_id: message.id)
+    datos = PATRON_CALLBACK.match(message.data)
+    return if datos.nil?
 
-    nil unless PATRON_CALLBACK.match?(message.data)
+    resultado = calificar(message, datos)
+    return unless resultado[:estado] == :calificacion_registrada
+
+    bot.api.send_message(chat_id: message.message.chat.id, text: resultado[:mensaje])
+  end
+
+  def self.calificar(message, datos)
+    sistema.calificar_contenido(
+      chat_id: message.message.chat.id,
+      id_contenido: datos[:id_contenido],
+      calificacion: datos[:puntaje].to_i
+    )
+  end
+
+  def self.sistema
+    Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
   end
 end

@@ -4,6 +4,7 @@ require "#{File.dirname(__FILE__)}/../app/calificaciones"
 describe Calificaciones do
   let(:api) { double }
   let(:bot) { double(api: api) }
+  let(:sistema) { instance_double(Sistema) }
 
   before(:each) do
     allow(api).to receive(:answer_callback_query)
@@ -20,12 +21,30 @@ describe Calificaciones do
     ['novedades_peliculas', 'calificar:P1112', 'calificar:P1112:6', 'calificar:X1112:4']
   end
 
+  def confirmacion
+    'Calificaste con 4/5 la película Matrix.'
+  end
+
+  def stub_calificacion(resultado)
+    allow(Calificaciones).to receive(:sistema).and_return(sistema)
+    allow(sistema).to receive(:calificar_contenido)
+      .with(chat_id: 141_733_544, id_contenido: 'P1112', calificacion: 4)
+      .and_return(resultado)
+  end
+
   describe '.procesar' do
     it 'responde el callback y no envía nada si los datos no son de calificación' do
       expect(api).to receive(:answer_callback_query).with(callback_query_id: '608740940475689651').exactly(4).times
       expect(api).not_to receive(:send_message)
 
       datos_invalidos.each { |dato| described_class.procesar(bot, callback(dato)) }
+    end
+
+    it 'registra la calificación y envía el mensaje que devuelve la API' do
+      stub_calificacion(estado: :calificacion_registrada, mensaje: confirmacion)
+      expect(api).to receive(:send_message).with(chat_id: 141_733_544, text: confirmacion)
+
+      described_class.procesar(bot, callback('calificar:P1112:4'))
     end
   end
 end
