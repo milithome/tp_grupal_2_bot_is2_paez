@@ -64,10 +64,7 @@ describe Calificaciones do
     it 'informa que el contenido ya fue calificado' do
       stub_calificacion(estado: :contenido_ya_calificado)
 
-      expect(api).to receive(:send_message).with(
-        chat_id: 141_733_544,
-        text: 'Ya calificaste este contenido.'
-      )
+      expect(api).to receive(:send_message).with(chat_id: 141_733_544, text: 'Ya calificaste este contenido.')
 
       described_class.procesar(bot, callback('calificar:P1112:4'))
     end

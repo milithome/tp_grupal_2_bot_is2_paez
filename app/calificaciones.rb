@@ -49,5 +49,4 @@ class Calificaciones
   def self.sistema
     Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
   end
-
 end

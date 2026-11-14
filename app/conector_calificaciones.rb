@@ -37,7 +37,7 @@ class ConectorCalificaciones
     end
 
     return { estado: :contenido_ya_calificado } if response.status == 400 &&
-                                                    cuerpo['error'] == 'Contenido ya fue calificado'
+                                                   cuerpo['error'] == 'Contenido ya fue calificado'
 
     error_esperado = ERRORES_CALIFICACION[response.status]
     return { estado: error_esperado.to_sym } if error_esperado && cuerpo['error'] == error_esperado
