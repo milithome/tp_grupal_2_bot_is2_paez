@@ -109,6 +109,7 @@ class Routes
     resultado = sistema.registrar_usuario(chat_id: message.chat.id, texto: message.text)
 
     bot.api.send_message(chat_id: message.chat.id, text: mensaje_registro(resultado))
+    Menu.procesar(bot, message) if resultado == :registro_exitoso
   end
 
   def self.mensaje_registro(resultado)

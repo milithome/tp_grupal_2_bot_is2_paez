@@ -486,6 +486,8 @@ describe 'BotClient' do
   end
 
   it 'registro usuario con mail y nombre completo' do
+    then_i_get_menu(token)
+
     ejecutar_paso('Hola', 'Ingrese el mail para registrarse') { registro_inicio }
     ejecutar_paso('usuario@gmail.com', 'Ingrese su nombre completo para registrarse') { registro_email }
     ejecutar_paso('Pepe Alvarez', 'Usuario registrado correctamente') { registro_nombre }
