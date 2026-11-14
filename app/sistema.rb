@@ -17,4 +17,12 @@ class Sistema
   def usuario_registrado?(chat_id:)
     @conector_api.usuario_registrado?(chat_id: chat_id)
   end
+
+  def calificar_contenido(chat_id:, id_contenido:, calificacion:)
+    @conector_api.calificar_contenido(
+      chat_id: chat_id,
+      id_contenido: id_contenido,
+      calificacion: calificacion
+    )
+  end
 end

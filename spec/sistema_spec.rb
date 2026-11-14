@@ -42,4 +42,24 @@ describe Sistema do
       expect(sistema.usuario_registrado?(chat_id: 141_733_544)).to be(true)
     end
   end
+
+  describe '#calificar_contenido' do
+    def calificar
+      sistema.calificar_contenido(
+        chat_id: 141_733_544, id_contenido: 'P001', calificacion: 4
+      )
+    end
+
+    def stub_calificacion(resultado)
+      allow(conector_api).to receive(:calificar_contenido)
+        .with(chat_id: 141_733_544, id_contenido: 'P001', calificacion: 4)
+        .and_return(resultado)
+    end
+
+    it 'delega la calificación en ConectorApi y devuelve su resultado' do
+      stub_calificacion(estado: :calificacion_registrada, mensaje: 'Confirmación')
+
+      expect(calificar).to eq(estado: :calificacion_registrada, mensaje: 'Confirmación')
+    end
+  end
 end
