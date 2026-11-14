@@ -21,4 +21,12 @@ class Menu
 
     Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: botones)
   end
+
+  def self.procesar(bot, message)
+    bot.api.send_message(
+      chat_id: message.chat.id,
+      text: TEXTO,
+      reply_markup: teclado
+    )
+  end
 end

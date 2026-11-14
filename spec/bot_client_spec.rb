@@ -248,6 +248,7 @@ describe 'BotClient' do
   let(:app) { BotClient.new(token) }
   let(:api_url) { 'http://limay-api' }
   let(:token) { 'fake_token' }
+  let(:chat_id) { 141_733_544 }
 
   def novedades_series
     [
@@ -272,6 +273,7 @@ describe 'BotClient' do
   end
 
   def ejecutar_paso(texto, respuesta_esperada)
+    stub_usuario_no_registrado
     yield if block_given?
     when_i_send_text(token, texto)
     respuesta = then_i_get_text(token, respuesta_esperada)
@@ -335,12 +337,41 @@ describe 'BotClient' do
       .to_return(status: 400, body: { error: 'calificacion_invalida' }.to_json)
   end
 
+  def ejecutar_mensaje(texto, respuesta_esperada)
+    stub_usuario_no_registrado
+
+    when_i_send_text(token, texto)
+    respuesta = then_i_get_text(token, respuesta_esperada)
+
+    app.run_once
+
+    expect(respuesta).to have_been_requested.once
+  end
+
   def presionar_boton_de_calificacion
     stub_request(:post, "https://api.telegram.org/bot#{token}/answerCallbackQuery")
       .to_return(status: 200, body: { ok: true, result: true }.to_json, headers: {})
 
     when_i_send_keyboard_updates(token, 'Calificar película: Matrix', 'calificar:P1112:4')
     app.run_once
+  end
+
+  def stub_usuario_registrado
+    stub_request(:get, "#{api_url}/usuarios/#{chat_id}/registrado")
+      .to_return(
+        status: 200,
+        body: { registrado: true }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
+
+  def stub_usuario_no_registrado
+    stub_request(:get, "#{api_url}/usuarios/#{chat_id}/registrado")
+      .to_return(
+        status: 200,
+        body: { registrado: false }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
   end
 
   it 'should get a /version message and respond with current version' do
@@ -419,12 +450,7 @@ describe 'BotClient' do
 
   it 'inicia el registro y muestra la respuesta de la API' do
     registro_inicio
-    when_i_send_text(token, 'Hola')
-    respuesta = then_i_get_text(token, 'Ingrese el mail para registrarse')
-
-    app.run_once
-
-    expect(respuesta).to have_been_requested.once
+    ejecutar_mensaje('Hola', 'Ingrese el mail para registrarse')
   end
 
   it 'registro usuario con mail y nombre completo' do
@@ -435,29 +461,17 @@ describe 'BotClient' do
 
   it 'muestra mensaje de rechazo por email invalido' do
     email_invalido
-    when_i_send_text(token, '123abc')
-    respuesta = then_i_get_text(token, 'El mail ingresado no es válido. Intente nuevamente')
-    app.run_once
-
-    expect(respuesta).to have_been_requested.once
+    ejecutar_mensaje('123abc', 'El mail ingresado no es válido. Intente nuevamente')
   end
 
   it 'muestra mensaje de rechazo por email ya registrado' do
     email_ya_registrado
-    when_i_send_text(token, 'usuario@gmail.com')
-    respuesta = then_i_get_text(token, 'El mail ingresado ya está registrado. Intente nuevamente')
-    app.run_once
-
-    expect(respuesta).to have_been_requested.once
+    ejecutar_mensaje('usuario@gmail.com', 'El mail ingresado ya está registrado. Intente nuevamente')
   end
 
   it 'muestra mensaje de rechazo por nombre invalido' do
     nombre_invalido
-    when_i_send_text(token, '')
-    respuesta = then_i_get_text(token, 'El nombre ingresado no es válido. Intente nuevamente')
-    app.run_once
-
-    expect(respuesta).to have_been_requested.once
+    ejecutar_mensaje('', 'El nombre ingresado no es válido. Intente nuevamente')
   end
 
   it 'muestra las novedades de películas al presionar el botón' do
