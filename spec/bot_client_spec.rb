@@ -113,6 +113,16 @@ def then_i_get_novedades_con_leyenda(token, texto:, filas:)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def then_i_remove_keyboard(token)
+  stub_request(:post, "https://api.telegram.org/bot#{token}/editMessageReplyMarkup")
+    .with(
+      body: { 'chat_id' => '141733544',
+              'message_id' => '626',
+              'reply_markup' => '{"inline_keyboard":[]}' }
+    )
+    .to_return(status: 200, body: { ok: true, result: true }.to_json, headers: {})
+end
+
 def registro_inicio
   stub_request(:post, "#{api_url}/registro")
     .with(
@@ -307,6 +317,32 @@ describe 'BotClient' do
       .to_return(status: 500, body: '')
   end
 
+  def stub_calificacion_exitosa
+    stub_request(:post, "#{api_url}/calificaciones")
+      .with(
+        body: { chat_id: 141_733_544, id_contenido: 'P1112', calificacion: 4 }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+      .to_return(
+        status: 201,
+        body: { resultado: 'calificacion_registrada',
+                mensaje: 'Calificaste con 4/5 la película Matrix.' }.to_json
+      )
+  end
+
+  def stub_calificacion_rechazada
+    stub_request(:post, "#{api_url}/calificaciones")
+      .to_return(status: 400, body: { error: 'calificacion_invalida' }.to_json)
+  end
+
+  def presionar_boton_de_calificacion
+    stub_request(:post, "https://api.telegram.org/bot#{token}/answerCallbackQuery")
+      .to_return(status: 200, body: { ok: true, result: true }.to_json, headers: {})
+
+    when_i_send_keyboard_updates(token, 'Calificar película: Matrix', 'calificar:P1112:4')
+    app.run_once
+  end
+
   it 'should get a /version message and respond with current version' do
     token = 'fake_token'
 
@@ -497,5 +533,31 @@ describe 'BotClient' do
     app.run_once
 
     expect(respuesta).to have_been_requested.once
+  end
+
+  it 'envía el mensaje de confirmación que devuelve la API al calificar' do
+    stub_calificacion_exitosa
+    then_i_remove_keyboard(token)
+    confirmacion = then_i_get_text(token, 'Calificaste con 4/5 la película Matrix.')
+    presionar_boton_de_calificacion
+
+    expect(confirmacion).to have_been_requested.once
+  end
+
+  it 'quita el teclado inline después de calificar' do
+    stub_calificacion_exitosa
+    then_i_get_text(token, 'Calificaste con 4/5 la película Matrix.')
+    teclado = then_i_remove_keyboard(token)
+    presionar_boton_de_calificacion
+
+    expect(teclado).to have_been_requested.once
+  end
+
+  it 'muestra el mensaje de error si la API rechaza la calificación' do
+    stub_calificacion_rechazada
+    error = then_i_get_text(token, 'No se pudo registrar la calificación. Intente nuevamente.')
+    presionar_boton_de_calificacion
+
+    expect(error).to have_been_requested.once
   end
 end

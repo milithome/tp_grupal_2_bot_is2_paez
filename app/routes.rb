@@ -4,6 +4,7 @@ require "#{File.dirname(__FILE__)}/tv/series"
 require "#{File.dirname(__FILE__)}/sistema"
 require "#{File.dirname(__FILE__)}/conector_api"
 require "#{File.dirname(__FILE__)}/novedades"
+require "#{File.dirname(__FILE__)}/calificaciones"
 
 class Routes
   include Routing
@@ -76,6 +77,10 @@ class Routes
 
   on_response_to('Últimos capítulos agregados:') do |bot, message|
     bot.api.answer_callback_query(callback_query_id: message.id)
+  end
+
+  on_callback_data_pattern(/\Acalificar:/) do |bot, message|
+    Calificaciones.procesar(bot, message)
   end
 
   default do |bot, message|
