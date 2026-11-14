@@ -33,6 +33,11 @@ describe Calificaciones do
       .and_return(resultado)
   end
 
+  def stub_error(error)
+    allow(Calificaciones).to receive(:sistema).and_return(sistema)
+    allow(sistema).to receive(:calificar_contenido).and_raise(error)
+  end
+
   describe '.procesar' do
     it 'responde el callback y no envía nada si los datos no son de calificación' do
       expect(api).to receive(:answer_callback_query).with(callback_query_id: '608740940475689651').exactly(4).times
@@ -65,6 +70,20 @@ describe Calificaciones do
 
     it 'muestra el mensaje de error si el contenido no existe' do
       stub_calificacion(estado: :contenido_no_existe)
+      expect(api).to receive(:send_message).with(chat_id: 141_733_544, text: Calificaciones::MENSAJE_ERROR)
+
+      described_class.procesar(bot, callback('calificar:P1112:4'))
+    end
+
+    it 'muestra el mensaje de error si falla la conexión con la API' do
+      stub_error(ErrorConexionApi.new('boom'))
+      expect(api).to receive(:send_message).with(chat_id: 141_733_544, text: Calificaciones::MENSAJE_ERROR)
+
+      described_class.procesar(bot, callback('calificar:P1112:4'))
+    end
+
+    it 'muestra el mensaje de error si la API devuelve una respuesta inesperada' do
+      stub_error(ErrorRespuestaApi.new('HTTP 500'))
       expect(api).to receive(:send_message).with(chat_id: 141_733_544, text: Calificaciones::MENSAJE_ERROR)
 
       described_class.procesar(bot, callback('calificar:P1112:4'))

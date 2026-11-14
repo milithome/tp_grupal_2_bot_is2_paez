@@ -11,8 +11,12 @@ class Calificaciones
     datos = PATRON_CALLBACK.match(message.data)
     return if datos.nil?
 
-    resultado = calificar(message, datos)
+    confirmar(bot, message, calificar(message, datos))
+  rescue ErrorConexionApi, ErrorRespuestaApi
+    enviar_error(bot, message)
+  end
 
+  def self.confirmar(bot, message, resultado)
     if resultado[:estado] == :calificacion_registrada
       bot.api.send_message(chat_id: message.message.chat.id, text: resultado[:mensaje])
       quitar_teclado(bot, message)
