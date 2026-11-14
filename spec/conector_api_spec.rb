@@ -283,5 +283,12 @@ describe ConectorApi do
 
       expect { calificar }.to raise_error(ErrorRespuestaApi, /calificación inválida/)
     end
+
+    it 'levanta ErrorRespuestaApi si el JSON es inválido' do
+      stub_request(:post, "#{api_url}/calificaciones")
+        .to_return(status: 201, body: 'esto no es json')
+
+      expect { calificar }.to raise_error(ErrorRespuestaApi, /JSON inválida/)
+    end
   end
 end

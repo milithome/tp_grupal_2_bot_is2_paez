@@ -38,6 +38,8 @@ class ConectorCalificaciones
     return { estado: error_esperado.to_sym } if error_esperado && cuerpo['error'] == error_esperado
 
     raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}"
+  rescue JSON::ParserError
+    raise ErrorRespuestaApi, 'La API devolvió una respuesta JSON inválida'
   end
 
   def validar_mensaje_calificacion!(cuerpo)
