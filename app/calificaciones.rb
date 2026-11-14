@@ -14,6 +14,7 @@ class Calificaciones
     return unless resultado[:estado] == :calificacion_registrada
 
     bot.api.send_message(chat_id: message.message.chat.id, text: resultado[:mensaje])
+    quitar_teclado(bot, message)
   end
 
   def self.calificar(message, datos)
@@ -26,5 +27,13 @@ class Calificaciones
 
   def self.sistema
     Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+  end
+
+  def self.quitar_teclado(bot, message)
+    bot.api.edit_message_reply_markup(
+      chat_id: message.message.chat.id,
+      message_id: message.message.message_id,
+      reply_markup: Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: [])
+    )
   end
 end

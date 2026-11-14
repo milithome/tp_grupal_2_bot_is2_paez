@@ -9,6 +9,7 @@ describe Calificaciones do
   before(:each) do
     allow(api).to receive(:answer_callback_query)
     allow(api).to receive(:send_message)
+    allow(api).to receive(:edit_message_reply_markup)
   end
 
   def callback(dato, chat_id: 141_733_544)
@@ -43,6 +44,13 @@ describe Calificaciones do
     it 'registra la calificación y envía el mensaje que devuelve la API' do
       stub_calificacion(estado: :calificacion_registrada, mensaje: confirmacion)
       expect(api).to receive(:send_message).with(chat_id: 141_733_544, text: confirmacion)
+
+      described_class.procesar(bot, callback('calificar:P1112:4'))
+    end
+
+    it 'quita el teclado inline después de confirmar la calificación' do
+      stub_calificacion(estado: :calificacion_registrada, mensaje: confirmacion)
+      expect(api).to receive(:edit_message_reply_markup).with(chat_id: 141_733_544, message_id: 626, reply_markup: have_attributes(inline_keyboard: []))
 
       described_class.procesar(bot, callback('calificar:P1112:4'))
     end
