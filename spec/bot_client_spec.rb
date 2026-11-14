@@ -18,10 +18,11 @@ def when_i_send_text(token, message_text)
 end
 
 def when_i_send_keyboard_updates(token, message_text, inline_selection)
+  query_id = '608740940475689651'
   body = {
     "ok": true, "result": [{
       "update_id": 866_033_907,
-      "callback_query": { "id": '608740940475689651', "from": { "id": 141_733_544, "is_bot": false, "first_name": 'Emilio', "last_name": 'Gutter', "username": 'egutter', "language_code": 'en' },
+      "callback_query": { "id": query_id, "from": { "id": 141_733_544, "is_bot": false, "first_name": 'Emilio', "last_name": 'Gutter', "username": 'egutter', "language_code": 'en' },
                           "message": {
                             "message_id": 626,
                             "from": { "id": 715_612_264, "is_bot": true, "first_name": 'fiuba-memo2-prueba', "username": 'fiuba_memo2_bot' },
@@ -43,6 +44,8 @@ def when_i_send_keyboard_updates(token, message_text, inline_selection)
 
   stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
     .to_return(body: body.to_json, status: 200, headers: { 'Content-Length' => 3 })
+
+  then_i_answer_callback_query(token, query_id)
 end
 
 def then_i_get_text(token, message_text)
@@ -233,6 +236,35 @@ def novedades_menu
       [Telegram::Bot::Types::InlineKeyboardButton.new(text: 'Miniseries', callback_data: 'novedades_miniseries')]
     ]
   )
+end
+
+def then_i_get_menu(token)
+  stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+    .with(
+      body: {
+        'chat_id' => 141_733_544,
+        'text' => Menu::TEXTO,
+        'reply_markup' => Menu.teclado.to_json
+      }
+    )
+    .to_return(
+      status: 200,
+      body: {
+        ok: true,
+        result: {
+          message_id: 1,
+          date: 0,
+          chat: { id: 141_733_544, type: 'private' },
+          text: Menu::TEXTO
+        }
+      }.to_json
+    )
+end
+
+def then_i_answer_callback_query(token, query_id)
+  stub_request(:post, "https://api.telegram.org/bot#{token}/answerCallbackQuery")
+    .with(body: { 'callback_query_id' => query_id })
+    .to_return(status: 200, body: { ok: true, result: true }.to_json)
 end
 
 describe 'BotClient' do
@@ -573,5 +605,26 @@ describe 'BotClient' do
     presionar_boton_de_calificacion
 
     expect(error).to have_been_requested.once
+  end
+
+  it 'muestra el menú principal al iniciar si el usuario está registrado' do
+    stub_usuario_registrado
+
+    when_i_send_text(token, 'Hola')
+    respuesta = then_i_get_menu(token)
+
+    app.run_once
+
+    expect(respuesta).to have_been_requested.once
+  end
+
+  it 'muestra el submenú de novedades al seleccionar Novedades' do
+    when_i_send_keyboard_updates(token, Menu::TEXTO, 'menu_novedades')
+    respuesta = then_i_get_novedades_menu(token)
+
+    app.run_once
+
+    expect(respuesta).to have_been_requested.once
+    expect(a_request(:post, "https://api.telegram.org/bot#{token}/answerCallbackQuery")).to have_been_requested.once
   end
 end

@@ -85,4 +85,12 @@ class Novedades
 
     bot.api.send_message(**params)
   end
+
+  def self.mostrar_menu(bot, message)
+    bot.api.send_message(
+      chat_id: message.message.chat.id,
+      text: TEXTO_MENU,
+      reply_markup: teclado
+    )
+  end
 end
