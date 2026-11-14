@@ -5,6 +5,7 @@ require "#{File.dirname(__FILE__)}/conector_api"
 class Calificaciones
   PATRON_CALLBACK = /\Acalificar:(?<id_contenido>[PMS]\d+):(?<puntaje>[1-5])\z/
   MENSAJE_ERROR = 'No se pudo registrar la calificación. Intente nuevamente.'.freeze
+  MENSAJE_YA_CALIFICO = 'Ya calificaste este contenido.'.freeze
 
   def self.procesar(bot, message)
     bot.api.answer_callback_query(callback_query_id: message.id)
@@ -17,9 +18,17 @@ class Calificaciones
   end
 
   def self.confirmar(bot, message, resultado)
-    if resultado[:estado] == :calificacion_registrada
-      bot.api.send_message(chat_id: message.message.chat.id, text: resultado[:mensaje])
-      quitar_teclado(bot, message)
+    case resultado[:estado]
+    when :calificacion_registrada
+      bot.api.send_message(
+        chat_id: message.message.chat.id,
+        text: resultado[:mensaje]
+      )
+    when :contenido_ya_calificado
+      bot.api.send_message(
+        chat_id: message.message.chat.id,
+        text: MENSAJE_YA_CALIFICO
+      )
     else
       enviar_error(bot, message)
     end
@@ -41,11 +50,4 @@ class Calificaciones
     Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
   end
 
-  def self.quitar_teclado(bot, message)
-    bot.api.edit_message_reply_markup(
-      chat_id: message.message.chat.id,
-      message_id: message.message.message_id,
-      reply_markup: Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: [])
-    )
-  end
 end

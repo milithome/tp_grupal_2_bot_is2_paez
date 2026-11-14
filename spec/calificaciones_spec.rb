@@ -53,9 +53,21 @@ describe Calificaciones do
       described_class.procesar(bot, callback('calificar:P1112:4'))
     end
 
-    it 'quita el teclado inline después de confirmar la calificación' do
+    it 'mantiene el teclado inline después de confirmar la calificación' do
       stub_calificacion(estado: :calificacion_registrada, mensaje: confirmacion)
-      expect(api).to receive(:edit_message_reply_markup).with(chat_id: 141_733_544, message_id: 626, reply_markup: have_attributes(inline_keyboard: []))
+
+      expect(api).not_to receive(:edit_message_reply_markup)
+
+      described_class.procesar(bot, callback('calificar:P1112:4'))
+    end
+
+    it 'informa que el contenido ya fue calificado' do
+      stub_calificacion(estado: :contenido_ya_calificado)
+
+      expect(api).to receive(:send_message).with(
+        chat_id: 141_733_544,
+        text: 'Ya calificaste este contenido.'
+      )
 
       described_class.procesar(bot, callback('calificar:P1112:4'))
     end

@@ -585,20 +585,10 @@ describe 'BotClient' do
 
   it 'envía el mensaje de confirmación que devuelve la API al calificar' do
     stub_calificacion_exitosa
-    then_i_remove_keyboard(token)
     confirmacion = then_i_get_text(token, 'Calificaste con 4/5 la película Matrix.')
     presionar_boton_de_calificacion
 
     expect(confirmacion).to have_been_requested.once
-  end
-
-  it 'quita el teclado inline después de calificar' do
-    stub_calificacion_exitosa
-    then_i_get_text(token, 'Calificaste con 4/5 la película Matrix.')
-    teclado = then_i_remove_keyboard(token)
-    presionar_boton_de_calificacion
-
-    expect(teclado).to have_been_requested.once
   end
 
   it 'muestra el mensaje de error si la API rechaza la calificación' do
