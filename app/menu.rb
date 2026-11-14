@@ -4,9 +4,9 @@ class Menu
   TEXTO = 'Elegi una de las siguientes opciones'.freeze
 
   BOTONES = {
-    'menu_novedades' => 'Novedades',
-    'menu_recomendaciones' => 'Recomendaciones',
-    'menu_mi_lista' => 'Mi Lista'
+    'menu_novedades' => 'Novedades'
+    # 'menu_recomendaciones' => 'Recomendaciones',
+    # 'menu_mi_lista' => 'Mi Lista'
   }.freeze
 
   def self.teclado
