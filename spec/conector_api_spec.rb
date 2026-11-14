@@ -290,5 +290,12 @@ describe ConectorApi do
 
       expect { calificar }.to raise_error(ErrorRespuestaApi, /JSON inválida/)
     end
+
+    it 'levanta ErrorConexionApi si falla la conexión' do
+      stub_request(:post, "#{api_url}/calificaciones")
+        .to_raise(Faraday::ConnectionFailed.new('boom'))
+
+      expect { calificar }.to raise_error(ErrorConexionApi, /boom/)
+    end
   end
 end

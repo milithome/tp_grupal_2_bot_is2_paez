@@ -20,6 +20,8 @@ class ConectorCalificaciones
     end
 
     procesar_calificacion(response)
+  rescue Faraday::Error => e
+    raise ErrorConexionApi, e.message
   end
 
   private
