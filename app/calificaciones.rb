@@ -4,6 +4,7 @@ require "#{File.dirname(__FILE__)}/conector_api"
 
 class Calificaciones
   PATRON_CALLBACK = /\Acalificar:(?<id_contenido>[PMS]\d+):(?<puntaje>[1-5])\z/
+  MENSAJE_ERROR = 'No se pudo registrar la calificación. Intente nuevamente.'.freeze
 
   def self.procesar(bot, message)
     bot.api.answer_callback_query(callback_query_id: message.id)
@@ -11,10 +12,17 @@ class Calificaciones
     return if datos.nil?
 
     resultado = calificar(message, datos)
-    return unless resultado[:estado] == :calificacion_registrada
 
-    bot.api.send_message(chat_id: message.message.chat.id, text: resultado[:mensaje])
-    quitar_teclado(bot, message)
+    if resultado[:estado] == :calificacion_registrada
+      bot.api.send_message(chat_id: message.message.chat.id, text: resultado[:mensaje])
+      quitar_teclado(bot, message)
+    else
+      enviar_error(bot, message)
+    end
+  end
+
+  def self.enviar_error(bot, message)
+    bot.api.send_message(chat_id: message.message.chat.id, text: MENSAJE_ERROR)
   end
 
   def self.calificar(message, datos)

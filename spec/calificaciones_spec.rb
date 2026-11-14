@@ -54,5 +54,20 @@ describe Calificaciones do
 
       described_class.procesar(bot, callback('calificar:P1112:4'))
     end
+
+    it 'muestra el mensaje de error si la API rechaza la calificación' do
+      stub_calificacion(estado: :calificacion_invalida)
+      expect(api).to receive(:send_message).with(chat_id: 141_733_544, text: Calificaciones::MENSAJE_ERROR)
+      expect(api).not_to receive(:edit_message_reply_markup)
+
+      described_class.procesar(bot, callback('calificar:P1112:4'))
+    end
+
+    it 'muestra el mensaje de error si el contenido no existe' do
+      stub_calificacion(estado: :contenido_no_existe)
+      expect(api).to receive(:send_message).with(chat_id: 141_733_544, text: Calificaciones::MENSAJE_ERROR)
+
+      described_class.procesar(bot, callback('calificar:P1112:4'))
+    end
   end
 end
