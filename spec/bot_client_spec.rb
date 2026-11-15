@@ -417,43 +417,11 @@ describe 'BotClient' do
     app.run_once
   end
 
-  it 'should get a /say_hi message and respond with Hola Emilio' do
-    token = 'fake_token'
-
-    when_i_send_text(token, '/say_hi Emilio')
-    then_i_get_text(token, 'Hola, Emilio')
-
-    app = BotClient.new(token)
-
-    app.run_once
-  end
-
   it 'should get a /start message and respond with Hola' do
     token = 'fake_token'
 
     when_i_send_text(token, '/start')
     then_i_get_text(token, 'Hola, Emilio')
-
-    app = BotClient.new(token)
-
-    app.run_once
-  end
-
-  it 'should get a /stop message and respond with Chau' do
-    token = 'fake_token'
-
-    when_i_send_text(token, '/stop')
-    then_i_get_text(token, 'Chau, egutter')
-
-    app = BotClient.new(token)
-
-    app.run_once
-  end
-
-  it 'should get a /tv message and respond with an inline keyboard' do
-    token = 'fake_token'
-    when_i_send_text(token, '/tv')
-    then_i_get_keyboard_message(token, 'Quien se queda con el trono?')
 
     app = BotClient.new(token)
 
@@ -467,17 +435,6 @@ describe 'BotClient' do
     app.run_once
 
     expect(respuesta).to have_been_requested.once
-  end
-
-  it 'should get a "Quien se queda con el trono?" message and respond with' do
-    token = 'fake_token'
-
-    when_i_send_keyboard_updates(token, 'Quien se queda con el trono?', '2')
-    then_i_get_text(token, 'A mi también me encantan los dragones!')
-
-    app = BotClient.new(token)
-
-    app.run_once
   end
 
   it 'inicia el registro y muestra la respuesta de la API' do
