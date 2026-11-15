@@ -11,7 +11,23 @@ class Routes
   include Routing
 
   on_message '/start' do |bot, message|
-    bot.api.send_message(chat_id: message.chat.id, text: "Hola, #{message.from.first_name}")
+    # bot.api.send_message(chat_id: message.chat.id, text: "Hola, #{message.from.first_name}")
+    Routes.procesar_inicio(bot, message)
+  end
+
+  on_callback_data_pattern(/\Ainiciar_registro\z/) do |bot, message|
+    bot.api.answer_callback_query(callback_query_id: message.id)
+    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+
+    resultado = sistema.registrar_usuario(
+      chat_id: message.message.chat.id,
+      texto: nil
+    )
+
+    bot.api.send_message(
+      chat_id: message.message.chat.id,
+      text: mensaje_registro(resultado)
+    )
   end
 
   on_message '/version' do |bot, message|
@@ -56,12 +72,20 @@ class Routes
   end
 
   default do |bot, message|
-    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+    procesar_inicio(bot, message)
+  end
 
-    if sistema.obtener_estado_registro(chat_id: message.chat.id) == :registro_exitoso
+  def self.procesar_inicio(bot, message)
+    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+    estado = sistema.obtener_estado_registro(chat_id: message.chat.id)
+
+    case estado
+    when :registro_no_iniciado
+      Bienvenida.procesar(bot, message)
+    when :esperando_email, :esperando_nombre
+      procesar_registro(bot, message)
+    when :registro_exitoso
       Menu.procesar(bot, message)
-    else
-      Routes.procesar_registro(bot, message)
     end
   end
 

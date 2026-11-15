@@ -126,12 +126,78 @@ def then_i_remove_keyboard(token)
     .to_return(status: 200, body: { ok: true, result: true }.to_json, headers: {})
 end
 
+def then_i_get_bienvenida(token)
+  body = {
+    ok: true,
+    result: {
+      message_id: 12,
+      from: {
+        id: 715_612_264,
+        is_bot: true,
+        first_name: 'fiuba-memo2-prueba',
+        username: 'fiuba_memo2_bot'
+      },
+      chat: {
+        id: 141_733_544,
+        first_name: 'Emilio',
+        last_name: 'Gutter',
+        username: 'egutter',
+        type: 'private'
+      },
+      date: 1_557_782_999,
+      text: Bienvenida::TEXTO
+    }
+  }
+
+  stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+    .with(
+      body: {
+        'chat_id' => chat_id.to_s,
+        'text' => Bienvenida::TEXTO,
+        'reply_markup' => Bienvenida.teclado.to_json
+      }
+    )
+    .to_return(status: 200, body: body.to_json, headers: {})
+end
+
+def iniciar_registro
+  registro_inicio
+
+  when_i_send_keyboard_updates(
+    token,
+    Bienvenida::TEXTO,
+    'iniciar_registro'
+  )
+
+  respuesta = then_i_get_text(token, 'Ingrese el mail para registrarse')
+
+  app.run_once
+
+  expect(respuesta).to have_been_requested.once
+end
+
+def registrar_usuario_correctamente
+  then_i_get_menu(token)
+
+  ejecutar_paso(
+    'usuario@gmail.com',
+    'Ingrese su nombre completo para registrarse',
+    estado: 'esperando_email'
+  ) { registro_email }
+
+  ejecutar_paso(
+    'Pepe Alvarez',
+    'Usuario registrado correctamente',
+    estado: 'esperando_nombre'
+  ) { registro_nombre }
+end
+
 def registro_inicio
   stub_request(:post, "#{api_url}/registro")
     .with(
       body: {
         chat_id: 141_733_544,
-        texto: 'Hola'
+        texto: nil
       }.to_json,
       headers: {
         'Content-Type' => 'application/json'
@@ -304,12 +370,15 @@ describe 'BotClient' do
     "Últimos capítulos agregados:\n(C: capítulo)"
   end
 
-  def ejecutar_paso(texto, respuesta_esperada)
-    stub_usuario_no_registrado
+  def ejecutar_paso(texto, respuesta_esperada, estado:)
+    stub_estado_registro(estado)
     yield if block_given?
+
     when_i_send_text(token, texto)
     respuesta = then_i_get_text(token, respuesta_esperada)
+
     BotClient.new(token).run_once
+
     expect(respuesta).to have_been_requested.once
   end
 
@@ -369,8 +438,8 @@ describe 'BotClient' do
       .to_return(status: 400, body: { error: 'calificacion_invalida' }.to_json)
   end
 
-  def ejecutar_mensaje(texto, respuesta_esperada)
-    stub_usuario_no_registrado
+  def ejecutar_mensaje(texto, respuesta_esperada, estado:)
+    stub_estado_registro(estado)
 
     when_i_send_text(token, texto)
     respuesta = then_i_get_text(token, respuesta_esperada)
@@ -388,20 +457,11 @@ describe 'BotClient' do
     app.run_once
   end
 
-  def stub_usuario_registrado
+  def stub_estado_registro(estado)
     stub_request(:get, "#{api_url}/usuarios/#{chat_id}/registrado")
       .to_return(
         status: 200,
-        body: { estado: 'registro_exitoso' }.to_json,
-        headers: { 'Content-Type' => 'application/json' }
-      )
-  end
-
-  def stub_usuario_no_registrado
-    stub_request(:get, "#{api_url}/usuarios/#{chat_id}/registrado")
-      .to_return(
-        status: 200,
-        body: { estado: 'registro_no_iniciado' }.to_json,
+        body: { estado: estado }.to_json,
         headers: { 'Content-Type' => 'application/json' }
       )
   end
@@ -417,15 +477,15 @@ describe 'BotClient' do
     app.run_once
   end
 
-  it 'should get a /start message and respond with Hola' do
-    token = 'fake_token'
+  it 'muestra la bienvenida al iniciar si el usuario no está registrado' do
+    stub_estado_registro('registro_no_iniciado')
 
     when_i_send_text(token, '/start')
-    then_i_get_text(token, 'Hola, Emilio')
-
-    app = BotClient.new(token)
+    respuesta = then_i_get_bienvenida(token)
 
     app.run_once
+
+    expect(respuesta).to have_been_requested.once
   end
 
   it 'should get a /novedades message and respond with the novedades menu' do
@@ -438,31 +498,29 @@ describe 'BotClient' do
   end
 
   it 'inicia el registro y muestra la respuesta de la API' do
-    registro_inicio
-    ejecutar_mensaje('Hola', 'Ingrese el mail para registrarse')
+    iniciar_registro
   end
 
   it 'registro usuario con mail y nombre completo' do
-    then_i_get_menu(token)
-
-    ejecutar_paso('Hola', 'Ingrese el mail para registrarse') { registro_inicio }
-    ejecutar_paso('usuario@gmail.com', 'Ingrese su nombre completo para registrarse') { registro_email }
-    ejecutar_paso('Pepe Alvarez', 'Usuario registrado correctamente') { registro_nombre }
+    registrar_usuario_correctamente
   end
 
   it 'muestra mensaje de rechazo por email invalido' do
     email_invalido
-    ejecutar_mensaje('123abc', 'El mail ingresado no es válido. Intente nuevamente')
+
+    ejecutar_mensaje('123abc', 'El mail ingresado no es válido. Intente nuevamente', estado: 'esperando_email')
   end
 
   it 'muestra mensaje de rechazo por email ya registrado' do
     email_ya_registrado
-    ejecutar_mensaje('usuario@gmail.com', 'El mail ingresado ya está registrado. Intente nuevamente')
+
+    ejecutar_mensaje('usuario@gmail.com', 'El mail ingresado ya está registrado. Intente nuevamente', estado: 'esperando_email')
   end
 
   it 'muestra mensaje de rechazo por nombre invalido' do
     nombre_invalido
-    ejecutar_mensaje('', 'El nombre ingresado no es válido. Intente nuevamente')
+
+    ejecutar_mensaje('', 'El nombre ingresado no es válido. Intente nuevamente', estado: 'esperando_nombre')
   end
 
   it 'muestra las novedades de películas al presionar el botón' do
@@ -557,7 +615,7 @@ describe 'BotClient' do
   end
 
   it 'muestra el menú principal al iniciar si el usuario está registrado' do
-    stub_usuario_registrado
+    stub_estado_registro('registro_exitoso')
 
     when_i_send_text(token, 'Hola')
     respuesta = then_i_get_menu(token)
