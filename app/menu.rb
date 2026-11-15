@@ -1,7 +1,7 @@
 require 'telegram/bot'
 
 class Menu
-  TEXTO = 'Elegi una de las siguientes opciones'.freeze
+  TEXTO = 'Elegí una de las siguientes opciones'.freeze
 
   BOTONES = {
     'menu_novedades' => 'Novedades'
