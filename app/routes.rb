@@ -58,7 +58,7 @@ class Routes
   default do |bot, message|
     sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
 
-    if sistema.usuario_registrado?(chat_id: message.chat.id)
+    if sistema.obtener_estado_registro(chat_id: message.chat.id) == :registro_exitoso
       Menu.procesar(bot, message)
     else
       Routes.procesar_registro(bot, message)

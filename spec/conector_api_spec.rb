@@ -78,7 +78,7 @@ describe ConectorApi do
     stub_request(:get, "#{api_url}/usuarios/141733544/registrado")
       .to_return(
         status: 200,
-        body: { registrado: true }.to_json
+        body: { estado: 'registro_exitoso' }.to_json
       )
   end
 
@@ -86,7 +86,7 @@ describe ConectorApi do
     stub_request(:get, "#{api_url}/usuarios/141733544/registrado")
       .to_return(
         status: 200,
-        body: { registrado: false }.to_json
+        body: { estado: 'registro_no_iniciado' }.to_json
       )
   end
 
@@ -197,17 +197,17 @@ describe ConectorApi do
     end
   end
 
-  describe '#usuario_registrado?' do
-    it 'devuelve true cuando la API informa que el usuario esta registrado' do
+  describe '#obtener_estado_registro' do
+    it 'devuelve registro_exitoso cuando la API informa que el usuario esta registrado' do
       usuario_registrado
 
-      expect(conector.usuario_registrado?(chat_id: 141_733_544)).to be(true)
+      expect(conector.obtener_estado_registro(chat_id: 141_733_544)).to eq(:registro_exitoso)
     end
 
-    it 'devuelve false cuando la API informa que el usuario no esta registrado' do
+    it 'devuelve registro_no_iniciado cuando la API informa que el usuario no esta registrado' do
       usuario_no_registrado
 
-      expect(conector.usuario_registrado?(chat_id: 141_733_544)).to be(false)
+      expect(conector.obtener_estado_registro(chat_id: 141_733_544)).to eq(:registro_no_iniciado)
     end
   end
 

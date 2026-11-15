@@ -14,8 +14,8 @@ class Sistema
     @conector_api.obtener_novedades(tipo: tipo)
   end
 
-  def usuario_registrado?(chat_id:)
-    @conector_api.usuario_registrado?(chat_id: chat_id)
+  def obtener_estado_registro(chat_id:)
+    @conector_api.obtener_estado_registro(chat_id: chat_id)
   end
 
   def calificar_contenido(chat_id:, id_contenido:, calificacion:)

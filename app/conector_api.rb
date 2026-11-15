@@ -5,6 +5,7 @@ require "#{File.dirname(__FILE__)}/conector_calificaciones"
 
 class ConectorApi
   ESTADOS_REGISTRO = %w[
+    registro_no_iniciado
     esperando_email
     esperando_nombre
     registro_exitoso
@@ -44,6 +45,19 @@ class ConectorApi
     raise ErrorConexionApi, e.message
   end
 
+  def obtener_estado_registro(chat_id:)
+    response = @connection.get("usuarios/#{chat_id}/registrado")
+
+    raise ErrorRespuestaApi, "La API respondió con HTTP #{response.status}" unless response.success?
+
+    cuerpo = JSON.parse(response.body)
+    validar_estado_registro(cuerpo['estado'])
+  rescue Faraday::Error => e
+    raise ErrorConexionApi, e.message
+  rescue JSON::ParserError
+    raise ErrorRespuestaApi, 'La API devolvió una respuesta JSON inválida'
+  end
+
   def obtener_novedades(tipo:)
     raise ErrorRespuestaApi, "Tipo de novedad desconocido: #{tipo.inspect}" unless TIPOS_NOVEDADES.include?(tipo)
 
@@ -56,22 +70,6 @@ class ConectorApi
     raise ErrorConexionApi, e.message
   end
 
-  def usuario_registrado?(chat_id:)
-    response = @connection.get("usuarios/#{chat_id}/registrado")
-
-    raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}" unless response.success?
-
-    cuerpo = JSON.parse(response.body)
-
-    raise ErrorRespuestaApi, 'La API devolvió una respuesta de registro inválida' unless cuerpo.is_a?(Hash) && [true, false].include?(cuerpo['registrado'])
-
-    cuerpo['registrado']
-  rescue Faraday::Error => e
-    raise ErrorConexionApi, e.message
-  rescue JSON::ParserError
-    raise ErrorRespuestaApi, 'La API devolvió una respuesta JSON inválida'
-  end
-
   def calificar_contenido(chat_id:, id_contenido:, calificacion:)
     @calificaciones.calificar_contenido(
       chat_id: chat_id, id_contenido: id_contenido, calificacion: calificacion
@@ -80,17 +78,19 @@ class ConectorApi
 
   private
 
+  def validar_estado_registro(estado)
+    raise ErrorRespuestaApi, "Estado de registro desconocido: #{estado.inspect}" unless ESTADOS_REGISTRO.include?(estado)
+
+    estado.to_sym
+  end
+
   def procesar_novedades(response)
     raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}" unless response.success?
 
     cuerpo = JSON.parse(response.body)
     validar_novedades(cuerpo)
 
-    {
-      tipo: cuerpo['tipo'],
-      novedades: cuerpo['novedades'],
-      mensaje: cuerpo['mensaje']
-    }
+    { tipo: cuerpo['tipo'], novedades: cuerpo['novedades'], mensaje: cuerpo['mensaje'] }
   rescue JSON::ParserError
     raise ErrorRespuestaApi, 'La API devolvió una respuesta JSON inválida'
   end

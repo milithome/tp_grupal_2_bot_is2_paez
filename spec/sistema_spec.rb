@@ -32,14 +32,14 @@ describe Sistema do
     end
   end
 
-  describe '#usuario_registrado?' do
+  describe '#obtener_estado_registro?' do
     it 'consulta al conector si el usuario está registrado' do
       conector_api = instance_double(ConectorApi)
       sistema = described_class.new(conector_api)
 
-      allow(conector_api).to receive(:usuario_registrado?).with(chat_id: 141_733_544).and_return(true)
+      allow(conector_api).to receive(:obtener_estado_registro).with(chat_id: 141_733_544).and_return(:registro_exitoso)
 
-      expect(sistema.usuario_registrado?(chat_id: 141_733_544)).to be(true)
+      expect(sistema.obtener_estado_registro(chat_id: 141_733_544)).to be(:registro_exitoso)
     end
   end
 

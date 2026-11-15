@@ -392,7 +392,7 @@ describe 'BotClient' do
     stub_request(:get, "#{api_url}/usuarios/#{chat_id}/registrado")
       .to_return(
         status: 200,
-        body: { registrado: true }.to_json,
+        body: { estado: 'registro_exitoso' }.to_json,
         headers: { 'Content-Type' => 'application/json' }
       )
   end
@@ -401,7 +401,7 @@ describe 'BotClient' do
     stub_request(:get, "#{api_url}/usuarios/#{chat_id}/registrado")
       .to_return(
         status: 200,
-        body: { registrado: false }.to_json,
+        body: { estado: 'registro_no_iniciado' }.to_json,
         headers: { 'Content-Type' => 'application/json' }
       )
   end
