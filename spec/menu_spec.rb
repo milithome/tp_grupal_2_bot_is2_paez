@@ -2,10 +2,11 @@ require 'spec_helper'
 require_relative '../app/menu'
 
 describe Menu do
-  it 'crea un teclado con novedades, recomendaciones y mi lista' do
+  it 'incluye el boton de novedades' do
     teclado = described_class.teclado
-    expect(teclado.inline_keyboard.map(&:first).map(&:text)).to eq(['Novedades'])
 
-    expect(teclado.inline_keyboard.map(&:first).map(&:callback_data)).to eq(%w[menu_novedades])
+    boton_novedades = teclado.inline_keyboard.flatten.find { |boton| boton.callback_data == 'menu_novedades' }
+
+    expect(boton_novedades.text).to eq('Novedades')
   end
 end

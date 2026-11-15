@@ -11,15 +11,13 @@ class Menu
 
   def self.teclado
     botones = BOTONES.map do |callback_data, texto|
-      [
-        Telegram::Bot::Types::InlineKeyboardButton.new(
-          text: texto,
-          callback_data: callback_data
-        )
-      ]
+      Telegram::Bot::Types::InlineKeyboardButton.new(
+        text: texto,
+        callback_data: callback_data
+      )
     end
 
-    Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: botones)
+    Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: botones.each_slice(2).to_a)
   end
 
   def self.procesar(bot, message)
