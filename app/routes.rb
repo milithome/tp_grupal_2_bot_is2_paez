@@ -6,6 +6,7 @@ require "#{File.dirname(__FILE__)}/conector_api"
 require "#{File.dirname(__FILE__)}/novedades"
 require "#{File.dirname(__FILE__)}/calificaciones"
 require "#{File.dirname(__FILE__)}/menu"
+require "#{File.dirname(__FILE__)}/bienvenida"
 
 class Routes
   include Routing
