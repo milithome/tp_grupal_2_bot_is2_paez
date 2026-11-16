@@ -25,11 +25,17 @@ class BotClient
   end
 
   def start
-    @logger.info "Starting bot version:#{Version.current}"
+    @logger.info "Starting bot at version:#{Version.current}"
     @logger.info "username is #{@username}"
     @logger.info "token is #{@token}"
     run_client do |bot|
-      bot.listen { |message| handle_message(message, bot) }
+      bot.listen do |message|
+        correlation_id = "cid:#{message.chat.id}-#{message.message_id}"
+        Thread.current[:cid] = correlation_id
+        SemanticLogger.tagged(correlation_id) do
+          handle_message(message, bot)
+        end
+      end
     rescue StandardError => e
       @logger.fatal e.message
     end

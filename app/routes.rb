@@ -32,7 +32,20 @@ class Routes
   end
 
   on_message '/version' do |bot, message|
-    bot.api.send_message(chat_id: message.chat.id, text: Version.current)
+    respuesta = Version.current
+    bot.api.send_message(chat_id: message.chat.id, text: respuesta)
+    bot.logger.info("mensaje de respuesta #{respuesta} ")
+  end
+
+  on_message '/toapi' do |bot, message|
+    require 'faraday'
+    correlation_id = Thread.current[:cid]
+    Faraday.get('http://localhost:3000/version', {}, { 'cid' => correlation_id })
+    respuesta = Version.current
+    bot.api.send_message(chat_id: message.chat.id, text: respuesta)
+    bot.logger.info("mensaje de respuesta #{respuesta} ")
+  rescue StandardError => e
+    bot.logger.error(e.message)
   end
 
   on_message '/novedades' do |bot, message|
