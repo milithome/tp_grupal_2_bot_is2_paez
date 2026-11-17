@@ -30,7 +30,7 @@ class BotClient
     @logger.info "token is #{@token}"
     run_client do |bot|
       bot.listen do |message|
-        correlation_id = "cid:#{message.chat.id}-#{message.message_id}"
+        correlation_id = generate_correlation_id(message)
         Thread.current[:cid] = correlation_id
         SemanticLogger.tagged(correlation_id) do
           handle_message(message, bot)
@@ -57,5 +57,22 @@ class BotClient
     @logger.debug "From: @#{message.from.username}, message: #{message.inspect}"
 
     Routes.new.handle(bot, message)
+  end
+
+  def generate_correlation_id(message)
+    case message
+    when Telegram::Bot::Types::Message
+      "cid:#{message.chat.id}-#{message.message_id}"
+
+    when Telegram::Bot::Types::CallbackQuery
+      if message.message
+        "cid:#{message.message.chat.id}-#{message.message.message_id}"
+      else
+        "cid:callback-#{message.id}"
+      end
+
+    else
+      "cid:unknown-#{message.object_id}"
+    end
   end
 end
