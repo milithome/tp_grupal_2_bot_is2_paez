@@ -14,7 +14,6 @@ class Routes
   include Routing
 
   on_message '/start' do |bot, message|
-    # bot.api.send_message(chat_id: message.chat.id, text: "Hola, #{message.from.first_name}")
     Routes.procesar_inicio(bot, message)
   end
 
@@ -22,15 +21,9 @@ class Routes
     bot.api.answer_callback_query(callback_query_id: message.id)
     sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
 
-    resultado = sistema.registrar_usuario(
-      chat_id: message.message.chat.id,
-      texto: nil
-    )
+    resultado = sistema.registrar_usuario(chat_id: message.message.chat.id, texto: nil)
 
-    bot.api.send_message(
-      chat_id: message.message.chat.id,
-      text: mensaje_registro(resultado)
-    )
+    bot.api.send_message(chat_id: message.message.chat.id, text: mensaje_registro(resultado))
   end
 
   on_message '/version' do |bot, message|
