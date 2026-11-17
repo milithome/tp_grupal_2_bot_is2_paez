@@ -75,9 +75,14 @@ class Routes
     Novedades.mostrar_menu(bot, message)
   end
 
-  on_callback_data_pattern(/\Amenu_(recomendaciones|mi_lista)\z/) do |bot, message|
+  on_callback_data_pattern(/\Amenu_(mi_lista)\z/) do |bot, message|
     bot.api.answer_callback_query(callback_query_id: message.id)
     bot.api.send_message(chat_id: message.message.chat.id, text: 'Esta funcionalidad todavía no está disponible.')
+  end
+
+  on_callback_data_pattern(/\Amenu_(recomendaciones)\z/) do |bot, message|
+    bot.api.answer_callback_query(callback_query_id: message.id)
+    bot.api.send_message(chat_id: message.message.chat.id, text: 'Feature disponible.')
   end
 
   default do |bot, message|

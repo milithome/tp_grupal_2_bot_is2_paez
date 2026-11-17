@@ -4,8 +4,8 @@ class Menu
   TEXTO = 'Elegí una de las siguientes opciones'.freeze
 
   BOTONES = {
-    'menu_novedades' => 'Novedades'
-    # 'menu_recomendaciones' => 'Recomendaciones',
+    'menu_novedades' => 'Novedades',
+    'menu_recomendaciones' => 'Recomendaciones'
     # 'menu_mi_lista' => 'Mi Lista'
   }.freeze
 

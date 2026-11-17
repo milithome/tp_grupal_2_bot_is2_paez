@@ -9,4 +9,12 @@ describe Menu do
 
     expect(boton_novedades.text).to eq('Novedades')
   end
+
+  it 'incluye boton de recomendaciones' do
+    teclado = described_class.teclado
+
+    boton_novedades = teclado.inline_keyboard.flatten.find { |boton| boton.callback_data == 'menu_recomendaciones' }
+
+    expect(boton_novedades.text).to eq('Recomendaciones')
+  end
 end
