@@ -1,3 +1,4 @@
+require 'faraday'
 require "#{File.dirname(__FILE__)}/../lib/routing"
 require "#{File.dirname(__FILE__)}/../lib/version"
 require "#{File.dirname(__FILE__)}/tv/series"
@@ -32,22 +33,15 @@ class Routes
   end
 
   on_message '/toapi' do |bot, message|
-    require 'faraday'
-    correlation_id = Thread.current[:cid]
-    Faraday.get('http://localhost:3000/version', {}, { 'cid' => correlation_id })
-    respuesta = Version.current
-    bot.api.send_message(chat_id: message.chat.id, text: respuesta)
+    Faraday.get('http://localhost:3000/version', {}, { 'cid' => Thread.current[:cid] })
+    bot.api.send_message(chat_id: message.chat.id, text: Version.current)
     bot.logger.info("mensaje de respuesta #{respuesta} ")
   rescue StandardError => e
     bot.logger.error(e.message)
   end
 
   on_message '/novedades' do |bot, message|
-    bot.api.send_message(
-      chat_id: message.chat.id,
-      text: Novedades::TEXTO_MENU,
-      reply_markup: Novedades.teclado
-    )
+    bot.api.send_message(chat_id: message.chat.id, text: Novedades::TEXTO_MENU, reply_markup: Novedades.teclado)
   end
 
   on_callback_data_pattern(/\Anovedades_/) do |bot, message|
@@ -101,10 +95,7 @@ class Routes
       Menu.procesar(bot, message)
     end
   rescue ErrorConexionApi, ErrorRespuestaApi
-    bot.api.send_message(
-      chat_id: message.chat.id,
-      text: MENSAJE_ERROR_API
-    )
+    bot.api.send_message(chat_id: message.chat.id, text: MENSAJE_ERROR_API)
   end
 
   def self.procesar_registro(bot, message)
