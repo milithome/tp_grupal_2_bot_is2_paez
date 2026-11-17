@@ -1,5 +1,5 @@
 class Recomendaciones
-  TEXTO = 'Recomendaciones'.freeze
+  TEXTO = 'Elija que tipo de recomendaciones quiere ver'.freeze
 
   BOTONES = {
     'recomendaciones_peliculas' => 'Películas',
