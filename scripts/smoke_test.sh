@@ -5,7 +5,7 @@ VERSION="${2:?Falta la version esperada}"
 TARGET_URL="https://api.9521.com.ar/limay-${ENVIRONMENT}/version"
 
 i=0
-while [ "$i" -lt 6]; do
+while [ "$i" -lt 6 ]; do
   echo "Smoke test ($TARGET_URL esperando $VERSION)..."
   if curl -fsS "$TARGET_URL" | grep -Fq "$VERSION"; then
     echo "Test:OK"

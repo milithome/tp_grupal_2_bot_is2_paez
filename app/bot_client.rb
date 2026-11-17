@@ -57,6 +57,14 @@ class BotClient
     @logger.debug "From: @#{message.from.username}, message: #{message.inspect}"
 
     Routes.new.handle(bot, message)
+  rescue Telegram::Bot::Exceptions::ResponseError => e
+    @logger.warn("Telegram rechazó una actualización: #{e.message}")
+  rescue ErrorConexionApi, ErrorRespuestaApi => e
+    @logger.error("Error al comunicarse con la API: #{e.message}")
+  rescue StandardError => e
+    @logger.error(
+      "Error procesando actualización: #{e.class}: #{e.message}"
+    )
   end
 
   def generate_correlation_id(message)

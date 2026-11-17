@@ -8,7 +8,7 @@ class Calificaciones
   MENSAJE_YA_CALIFICO = 'Ya calificaste este contenido.'.freeze
 
   def self.procesar(bot, message)
-    bot.api.answer_callback_query(callback_query_id: message.id)
+    responder_callback(bot, message.id)
     datos = PATRON_CALLBACK.match(message.data)
     return if datos.nil?
 
@@ -48,5 +48,11 @@ class Calificaciones
 
   def self.sistema
     Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+  end
+
+  def self.responder_callback(bot, callback_query_id)
+    bot.api.answer_callback_query(callback_query_id: callback_query_id)
+  rescue Telegram::Bot::Exceptions::ResponseError
+    nil
   end
 end

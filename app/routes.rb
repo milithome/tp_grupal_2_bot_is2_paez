@@ -8,6 +8,8 @@ require "#{File.dirname(__FILE__)}/calificaciones"
 require "#{File.dirname(__FILE__)}/menu"
 require "#{File.dirname(__FILE__)}/bienvenida"
 
+MENSAJE_ERROR_API = 'No pude comunicarme con el servicio. Intentá nuevamente en unos instantes.'.freeze
+
 class Routes
   include Routing
 
@@ -101,6 +103,11 @@ class Routes
     when :registro_exitoso
       Menu.procesar(bot, message)
     end
+  rescue ErrorConexionApi, ErrorRespuestaApi
+    bot.api.send_message(
+      chat_id: message.chat.id,
+      text: MENSAJE_ERROR_API
+    )
   end
 
   def self.procesar_registro(bot, message)
