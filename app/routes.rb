@@ -8,6 +8,7 @@ require "#{File.dirname(__FILE__)}/novedades"
 require "#{File.dirname(__FILE__)}/calificaciones"
 require "#{File.dirname(__FILE__)}/menu"
 require "#{File.dirname(__FILE__)}/bienvenida"
+require "#{File.dirname(__FILE__)}/recomendaciones"
 
 MENSAJE_ERROR_API = 'No pude comunicarme con el servicio. Intentá nuevamente en unos instantes.'.freeze
 
@@ -75,7 +76,7 @@ class Routes
 
   on_callback_data_pattern(/\Amenu_(recomendaciones)\z/) do |bot, message|
     bot.api.answer_callback_query(callback_query_id: message.id)
-    bot.api.send_message(chat_id: message.message.chat.id, text: 'Feature disponible.')
+    Recomendaciones.mostrar_menu(bot, message)
   end
 
   default do |bot, message|
