@@ -79,6 +79,11 @@ class Routes
     Recomendaciones.mostrar_menu(bot, message)
   end
 
+  on_callback_data_pattern(/\Arecomendaciones_/) do |bot, message|
+    bot.api.answer_callback_query(callback_query_id: message.id)
+    Recomendaciones.procesar(bot, message)
+  end
+
   default do |bot, message|
     procesar_inicio(bot, message)
   end

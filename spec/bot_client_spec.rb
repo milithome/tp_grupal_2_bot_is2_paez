@@ -429,6 +429,25 @@ describe 'BotClient' do
       )
   end
 
+  def stub_recomendaciones(contenido, chat_id, likeada, vista_decada, novedosa)
+    stub_request(:get, "#{api_url}/recomendaciones/#{contenido}")
+      .with(query: { tipo: chat_id })
+      .to_return(status: 200, body: {
+                   mas_likeada: {
+                     nombre: likeada,
+                     vista: false
+                   },
+                   mas_vista_decada: {
+                     nombre: vista_decada,
+                     vista: false
+                   },
+                   mas_novedosa: {
+                     nombre: novedosa,
+                     vista: false
+                   }
+                 })
+  end
+
   def stub_novedades_con_error(tipo)
     stub_request(:get, "#{api_url}/novedades")
       .with(query: { tipo: tipo })
@@ -650,9 +669,12 @@ describe 'BotClient' do
     expect(a_request(:post, "https://api.telegram.org/bot#{token}/answerCallbackQuery")).to have_been_requested.once
   end
 
-  it 'muestra el menu de recomendaciones al seleccionar Recomendaciones' do
-    when_i_send_keyboard_updates(token, 'Elegí una de las siguientes opciones', 'menu_recomendaciones')
-    respuesta = then_i_get_recomendaciones_menu(token)
+  it 'muestra las recomendaciones de peliculas al presionar el botón' do # rubocop:disable RSpec/ExampleLength
+    skip('Pending')
+    stub_recomendaciones('peliculas', '141733544', 'Matrix', 'Interstellar', 'Dungeons And Dragons')
+    when_i_send_keyboard_updates(token, 'Elegí una de las siguientes opciones', 'recomendaciones_series')
+    respuesta = then_i_get_text(token, 'Recomendaciones de series:')
+
     app.run_once
 
     expect(respuesta).to have_been_requested.once

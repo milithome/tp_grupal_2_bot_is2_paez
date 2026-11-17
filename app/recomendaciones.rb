@@ -2,20 +2,14 @@ class Recomendaciones
   TEXTO = 'Recomendaciones'.freeze
 
   BOTONES = {
-    'novedades_peliculas' => 'peliculas',
-    'novedades_series' => 'series',
-    'novedades_miniseries' => 'miniseries'
-  }.freeze
-
-  ETIQUETAS = {
-    'peliculas' => 'Películas',
-    'series' => 'Series',
-    'miniseries' => 'Miniseries'
+    'recomendaciones_peliculas' => 'Películas',
+    'recomendaciones_series' => 'Series',
+    'recomendaciones_miniseries' => 'Miniseries'
   }.freeze
 
   def self.teclado
     kb = BOTONES.map do |callback_data, tipo|
-      [Telegram::Bot::Types::InlineKeyboardButton.new(text: ETIQUETAS[tipo], callback_data: callback_data)]
+      [Telegram::Bot::Types::InlineKeyboardButton.new(text: tipo, callback_data: callback_data)]
     end
 
     Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: kb)
