@@ -27,8 +27,7 @@ class Routes
   end
 
   on_message '/version' do |bot, message|
-    respuesta = Version.current
-    bot.api.send_message(chat_id: message.chat.id, text: respuesta)
+    bot.api.send_message(chat_id: message.chat.id, text: Version.current)
     bot.logger.info("mensaje de respuesta #{respuesta} ")
   end
 
