@@ -8,4 +8,8 @@ describe RecomendacionesPorGusto do
     expect(recomendaciones.mas_vista_decada).to eq 'Interstellar'
     expect(recomendaciones.mas_novedosa).to eq 'Proyecto Salvacion'
   end
+
+  it 'No se puede crear con mas likeada vacia' do
+    expect { described_class.new('', 'Interstellar', 'Proyecto Salvacion') }.to raise_error(RecomendacionInvalida)
+  end
 end
