@@ -231,6 +231,15 @@ describe ConectorApi do
       expect { conector.obtener_recomendaciones(contenido: 'series', chat_id: 141_733_544) }
         .to raise_error(ErrorRespuestaApi, /HTTP 500/)
     end
+
+    it 'levanta ErrorConexionApi si falla la conexión' do
+      stub_request(:get, "#{api_url}/recomendaciones/series")
+        .with(query: { tipo: 141_733_544 })
+        .to_raise(Faraday::ConnectionFailed.new('boom'))
+
+      expect { conector.obtener_recomendaciones(contenido: 'series', chat_id: 141_733_544) }
+        .to raise_error(ErrorConexionApi, /boom/)
+    end
   end
 
   describe '#obtener_estado_registro' do

@@ -81,6 +81,8 @@ class ConectorApi # rubocop:disable Metrics/ClassLength
     raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}" unless response.success?
 
     JSON.parse(response.body)
+  rescue Faraday::Error => e
+    raise ErrorConexionApi, e.message
   end
 
   private
