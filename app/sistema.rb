@@ -14,6 +14,10 @@ class Sistema
     @conector_api.obtener_novedades(tipo: tipo)
   end
 
+  def obtener_recomendaciones(contenido:, chat_id:)
+    @conector_api.obtener_recomendaciones(contenido: contenido, chat_id: chat_id)
+  end
+
   def obtener_estado_registro(chat_id:)
     @conector_api.obtener_estado_registro(chat_id: chat_id)
   end

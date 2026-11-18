@@ -76,6 +76,8 @@ class ConectorApi
     )
   end
 
+  def obtener_recomendaciones(contenido:, chat_id:) end
+
   private
 
   def validar_estado_registro(estado)

@@ -32,6 +32,18 @@ describe Sistema do
     end
   end
 
+  describe '#obtener_recomendaciones' do
+    it 'delega la consulta en ConectorApi y devuelve su resultado' do
+      resultado = { 'mensaje' => 'Recomendaciones' }
+
+      allow(conector_api).to receive(:obtener_recomendaciones)
+        .with(contenido: 'series', chat_id: chat_id)
+        .and_return(resultado)
+
+      expect(sistema.obtener_recomendaciones(contenido: 'series', chat_id: chat_id)).to eq(resultado)
+    end
+  end
+
   describe '#obtener_estado_registro?' do
     it 'consulta al conector si el usuario está registrado' do
       conector_api = instance_double(ConectorApi)
