@@ -53,6 +53,12 @@ describe Sistema do
       expect(obtener.mas_vista_decada).to eq('Devs (Volver a ver)')
     end
 
+    it 'agrega (Volver a ver) a la mas novedosa cuando ya fue vista' do
+      allow(conector_api).to receive(:obtener_recomendaciones).and_return(recomendaciones_con_mas_novedosa_vista)
+
+      expect(obtener.mas_novedosa).to eq('Vision Quest (Volver a ver)')
+    end
+
     def obtener
       sistema.obtener_recomendaciones(contenido: 'series', chat_id: chat_id)
     end
@@ -76,6 +82,12 @@ describe Sistema do
     def recomendaciones_con_mas_vista_decada_vista
       resultado_recomendaciones.merge(
         'mas_vista_decada' => { 'nombre' => 'Devs', 'vista' => true }
+      )
+    end
+
+    def recomendaciones_con_mas_novedosa_vista
+      resultado_recomendaciones.merge(
+        'mas_novedosa' => { 'nombre' => 'Vision Quest', 'vista' => true }
       )
     end
   end
