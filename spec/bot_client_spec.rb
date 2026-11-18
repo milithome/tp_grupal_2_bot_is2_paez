@@ -586,6 +586,11 @@ describe 'BotClient' do
       )
   end
 
+  def stub_agregar_a_lista_con_error
+    stub_request(:post, "#{api_url}/lista")
+      .to_return(status: 500, body: '')
+  end
+
   def stub_calificacion_exitosa
     stub_request(:post, "#{api_url}/calificaciones")
       .with(
@@ -774,6 +779,15 @@ describe 'BotClient' do
   it 'avisa cuando el contenido ya estaba en la lista' do
     stub_agregar_a_lista_duplicado
     mensaje = then_i_get_text(token, 'El contenido ya se encuentra en la lista.')
+    when_i_press_agregar_a_lista(token, 'S101')
+    app.run_once
+
+    expect(mensaje).to have_been_requested.once
+  end
+
+  it 'muestra un mensaje de error si no se puede agregar a la lista' do
+    stub_agregar_a_lista_con_error
+    mensaje = then_i_get_text(token, Lista::MENSAJE_ERROR)
     when_i_press_agregar_a_lista(token, 'S101')
     app.run_once
 
