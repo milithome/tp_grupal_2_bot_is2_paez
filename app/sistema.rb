@@ -22,7 +22,8 @@ class Sistema
     RecomendacionesPorGusto.new(
       nombre_para(cuerpo.fetch('mas_likeada')),
       nombre_para(cuerpo.fetch('mas_vista_decada')),
-      nombre_para(cuerpo.fetch('mas_novedosa'))
+      nombre_para(cuerpo.fetch('mas_novedosa')),
+      ids: ids_recomendaciones(cuerpo)
     )
   rescue JSON::ParserError, KeyError, RecomendacionInvalida
     raise ErrorRespuestaApi, 'La API devolvió recomendaciones inválidas'
@@ -53,5 +54,20 @@ class Sistema
     return recomendacion.fetch('nombre') unless recomendacion.fetch('vista')
 
     "#{recomendacion.fetch('nombre')} (Volver a ver)"
+  end
+
+  def ids_recomendaciones(cuerpo)
+    {
+      mas_likeada: id_de(cuerpo, 'mas_likeada'),
+      mas_vista_decada: id_de(cuerpo, 'mas_vista_decada'),
+      mas_novedosa: id_de(cuerpo, 'mas_novedosa')
+    }
+  end
+
+  def id_de(cuerpo, clave)
+    id = cuerpo.fetch(clave).fetch('id_contenido')
+    raise KeyError if id.nil? || id.to_s.strip.empty?
+
+    id
   end
 end

@@ -77,15 +77,30 @@ describe Sistema do
       expect { obtener }.to raise_error(ErrorRespuestaApi, /recomendaciones inválidas/)
     end
 
+    it 'expone el id de contenido de cada recomendación' do
+      allow(conector_api).to receive(:obtener_recomendaciones).and_return(resultado_recomendaciones)
+
+      recomendaciones = obtener
+
+      expect(recomendaciones.id_contenido('mas_likeada')).to eq('S001')
+      expect(recomendaciones.id_contenido('mas_novedosa')).to eq('S003')
+    end
+
+    it 'convierte una recomendación sin id en ErrorRespuestaApi' do
+      allow(conector_api).to receive(:obtener_recomendaciones).and_return(recomendaciones_sin_id)
+
+      expect { obtener }.to raise_error(ErrorRespuestaApi, /recomendaciones inválidas/)
+    end
+
     def obtener
       sistema.obtener_recomendaciones(contenido: 'series', chat_id: chat_id)
     end
 
     def resultado_recomendaciones
       {
-        'mas_likeada' => { 'nombre' => 'Chernobyl', 'vista' => false },
-        'mas_vista_decada' => { 'nombre' => 'Devs', 'vista' => false },
-        'mas_novedosa' => { 'nombre' => 'Vision Quest', 'vista' => false }
+        'mas_likeada' => { 'nombre' => 'Chernobyl', 'id_contenido' => 'S001', 'vista' => false },
+        'mas_vista_decada' => { 'nombre' => 'Devs', 'id_contenido' => 'S002', 'vista' => false },
+        'mas_novedosa' => { 'nombre' => 'Vision Quest', 'id_contenido' => 'S003', 'vista' => false }
       }
     end
 
@@ -98,22 +113,32 @@ describe Sistema do
     end
 
     def recomendaciones_con_mas_likeada_vista
-      {
-        'mas_likeada' => { 'nombre' => 'Chernobyl', 'vista' => true },
-        'mas_vista_decada' => { 'nombre' => 'Devs', 'vista' => false },
-        'mas_novedosa' => { 'nombre' => 'Vision Quest', 'vista' => false }
-      }
+      resultado_recomendaciones.merge(
+        'mas_likeada' => resultado_recomendaciones['mas_likeada'].merge('vista' => true)
+      )
     end
 
     def recomendaciones_con_mas_vista_decada_vista
       resultado_recomendaciones.merge(
-        'mas_vista_decada' => { 'nombre' => 'Devs', 'vista' => true }
+        'mas_vista_decada' => resultado_recomendaciones['mas_vista_decada'].merge('vista' => true)
       )
     end
 
     def recomendaciones_con_mas_novedosa_vista
       resultado_recomendaciones.merge(
-        'mas_novedosa' => { 'nombre' => 'Vision Quest', 'vista' => true }
+        'mas_novedosa' => resultado_recomendaciones['mas_novedosa'].merge('vista' => true)
+      )
+    end
+
+    def resultado_con_nombre_vacio
+      resultado_recomendaciones.merge(
+        'mas_likeada' => resultado_recomendaciones['mas_likeada'].merge('nombre' => '')
+      )
+    end
+
+    def recomendaciones_sin_id
+      resultado_recomendaciones.merge(
+        'mas_novedosa' => { 'nombre' => 'Vision Quest', 'vista' => false }
       )
     end
   end

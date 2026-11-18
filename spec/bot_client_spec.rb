@@ -540,9 +540,9 @@ describe 'BotClient' do
 
   def stub_recomendaciones(contenido, chat_id, likeada, vista_decada, novedosa)
     cuerpo = {
-      mas_likeada: { nombre: likeada, vista: false },
-      mas_vista_decada: { nombre: vista_decada, vista: false },
-      mas_novedosa: { nombre: novedosa, vista: false }
+      mas_likeada: { nombre: likeada, id_contenido: 'P002', vista: false },
+      mas_vista_decada: { nombre: vista_decada, id_contenido: 'P003', vista: false },
+      mas_novedosa: { nombre: novedosa, id_contenido: 'P004', vista: false }
     }
 
     stub_request(:get, "#{api_url}/recomendaciones/#{contenido}")
