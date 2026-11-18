@@ -347,6 +347,15 @@ describe ConectorApi do
   describe '#agregar_a_lista' do
     let(:mensaje) { 'La película Matrix se agregó correctamente a tu lista.' }
 
+    let(:mensaje_duplicado) { 'El contenido ya se encuentra en la lista.' }
+
+    def stub_lista_duplicada
+      stub_agregar_a_lista(
+        status: 409,
+        body: { resultado: 'contenido_ya_en_lista', mensaje: mensaje_duplicado }
+      )
+    end
+
     def chat_id
       141_733_544
     end
@@ -384,6 +393,18 @@ describe ConectorApi do
       stub_agregar_a_lista(status: 500, body: {})
 
       expect { agregar_a_lista }.to raise_error(ErrorRespuestaApi, /HTTP 500/)
+    end
+
+    it 'devuelve el estado y el mensaje cuando el contenido ya está en la lista' do
+      stub_lista_duplicada
+
+      expect(agregar_a_lista).to eq(estado: :contenido_ya_en_lista, mensaje: mensaje_duplicado)
+    end
+
+    it 'devuelve contenido_no_existe cuando el contenido no existe' do
+      stub_agregar_a_lista(status: 404, body: { error: 'contenido_no_existe' })
+
+      expect(agregar_a_lista).to eq(estado: :contenido_no_existe)
     end
   end
 end
