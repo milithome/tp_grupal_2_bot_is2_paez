@@ -48,6 +48,38 @@ def when_i_send_keyboard_updates(token, message_text, inline_selection)
   then_i_answer_callback_query(token, query_id)
 end
 
+def when_i_press_novedad(token, tipo, filas, id_contenido)
+  query_id = '608740940475689651'
+  keyboard = filas.each_slice(2).map do |fila|
+    fila.map { |label, id| { 'text' => label, 'callback_data' => "novedad:#{id}" } }
+  end
+
+  body = {
+    "ok": true, "result": [{
+      "update_id": 866_033_907,
+      "callback_query": {
+        "id": query_id,
+        "from": { "id": 141_733_544, "is_bot": false, "first_name": 'Emilio', "last_name": 'Gutter', "username": 'egutter', "language_code": 'en' },
+        "message": {
+          "message_id": 626,
+          "from": { "id": 715_612_264, "is_bot": true, "first_name": 'fiuba-memo2-prueba', "username": 'fiuba_memo2_bot' },
+          "chat": { "id": 141_733_544, "first_name": 'Emilio', "last_name": 'Gutter', "username": 'egutter', "type": 'private' },
+          "date": 1_595_282_006,
+          "text": Novedades::ENCABEZADOS.fetch(tipo),
+          "reply_markup": { "inline_keyboard": keyboard }
+        },
+        "chat_instance": '2671782303129352872',
+        "data": "novedad:#{id_contenido}"
+      }
+    }]
+  }
+
+  stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
+    .to_return(body: body.to_json, status: 200, headers: { 'Content-Length' => 3 })
+
+  then_i_answer_callback_query(token, query_id)
+end
+
 def then_i_get_text(token, message_text)
   body = { "ok": true,
            "result": { "message_id": 12,
@@ -90,6 +122,21 @@ def then_i_get_novedades_menu(token)
     .with(body: { 'chat_id' => '141733544',
                   'text' => 'Novedades de la semana',
                   'reply_markup' => novedades_menu.to_json })
+    .to_return(status: 200, body: body.to_json, headers: {})
+end
+
+def then_i_get_opciones_novedad(token, texto, id_contenido)
+  body = { "ok": true,
+           "result": { "message_id": 13,
+                       "from": { "id": 715_612_264, "is_bot": true, "first_name": 'fiuba-memo2-prueba', "username": 'fiuba_memo2_bot' },
+                       "chat": { "id": 141_733_544, "first_name": 'Emilio', 'last_name' => 'Gutter', 'username' => 'egutter', 'type' => 'private' },
+                       "date": 1_557_782_999,
+                       "text": texto } }
+
+  stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+    .with(body: { 'chat_id' => '141733544',
+                  'text' => texto,
+                  'reply_markup' => Lista.teclado(id_contenido).to_json })
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
@@ -646,6 +693,15 @@ describe 'BotClient' do
     app.run_once
 
     expect(respuesta).to have_been_requested.once
+  end
+
+  it 'abre las opciones al tocar una novedad' do
+    respuesta = then_i_get_opciones_novedad(token, 'House of the Dragon (T1C1)', 'S101')
+    when_i_press_novedad(token, 'series', filas_novedades_series, 'S101')
+    app.run_once
+
+    expect(respuesta).to have_been_requested.once
+    expect(a_request(:post, "https://api.telegram.org/bot#{token}/answerCallbackQuery")).to have_been_requested.once
   end
 
   it 'muestra un mensaje de error si el botón no es válido' do

@@ -50,6 +50,11 @@ class Routes
     Novedades.procesar(bot, message)
   end
 
+  on_callback_data_pattern(/\Anovedad:/) do |bot, message|
+    bot.api.answer_callback_query(callback_query_id: message.id)
+    Novedades.abrir_opciones(bot, message)
+  end
+
   on_callback_data_pattern(/\Acalificar:/) do |bot, message|
     Calificaciones.procesar(bot, message)
   end
