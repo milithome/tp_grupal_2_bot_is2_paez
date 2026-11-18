@@ -215,8 +215,8 @@ def then_i_get_recomendaciones_con_leyenda(token, texto:, botones:)
                        "text": texto } }
 
   reply_markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(
-    inline_keyboard: botones.map do |nombre, clave|
-      [Telegram::Bot::Types::InlineKeyboardButton.new(text: nombre, callback_data: "recomendacion:#{clave}")]
+    inline_keyboard: botones.map do |nombre, id_contenido|
+      [Telegram::Bot::Types::InlineKeyboardButton.new(text: nombre, callback_data: "recomendacion:#{id_contenido}")]
     end
   )
 
@@ -842,10 +842,20 @@ describe 'BotClient' do
 
   it 'muestra las recomendaciones de peliculas al presionar el botón' do
     stubear_recomendaciones_pelicula
-    respuesta = then_i_get_recomendaciones_con_leyenda(token, texto: 'Recomendaciones de peliculas:',
-                                                              botones: [['Matrix', 'mas_likeada'], ['Interstellar', 'mas_vista_decada'], ['Dungeons And Dragons', 'mas_novedosa']])
 
-    assert_respuesta_valida(respuesta)
+    assert_respuesta_valida(recomendaciones_pelicula_esperada)
+  end
+
+  def recomendaciones_pelicula_esperada
+    then_i_get_recomendaciones_con_leyenda(
+      token,
+      texto: 'Recomendaciones de peliculas:',
+      botones: botones_recomendaciones_pelicula
+    )
+  end
+
+  def botones_recomendaciones_pelicula
+    [['Matrix', 'P002'], ['Interstellar', 'P003'], ['Dungeons And Dragons', 'P004']]
   end
 
   def stubear_recomendaciones_pelicula

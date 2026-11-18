@@ -57,7 +57,7 @@ class Recomendaciones
     filas = CLAVES_RECOMENDACIONES.map do |clave|
       [Telegram::Bot::Types::InlineKeyboardButton.new(
         text: recomendaciones.public_send(clave),
-        callback_data: "recomendacion:#{clave}"
+        callback_data: "recomendacion:#{recomendaciones.id_contenido(clave)}"
       )]
     end
 

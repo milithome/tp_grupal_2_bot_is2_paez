@@ -40,15 +40,18 @@ describe Recomendaciones do
     end
 
     def resultado
-      RecomendacionesPorGusto.new('Matrix', 'Interstellar', 'Dungeons And Dragons')
+      RecomendacionesPorGusto.new(
+        'Matrix', 'Interstellar', 'Dungeons And Dragons',
+        ids: { mas_likeada: 'P002', mas_vista_decada: 'P003', mas_novedosa: 'P004' }
+      )
     end
 
     def teclado_esperado
       Telegram::Bot::Types::InlineKeyboardMarkup.new(
         inline_keyboard: [
-          [boton('Matrix', 'recomendacion:mas_likeada')],
-          [boton('Interstellar', 'recomendacion:mas_vista_decada')],
-          [boton('Dungeons And Dragons', 'recomendacion:mas_novedosa')]
+          [boton('Matrix', 'recomendacion:P002')],
+          [boton('Interstellar', 'recomendacion:P003')],
+          [boton('Dungeons And Dragons', 'recomendacion:P004')]
         ]
       )
     end
