@@ -22,6 +22,14 @@ describe Recomendaciones do
       described_class.procesar(bot, callback)
     end
 
+    it 'muestra un mensaje de error si el sistema no puede obtener recomendaciones' do
+      allow(described_class).to receive(:obtener_recomendaciones).and_raise(ErrorRespuestaApi)
+
+      expect(api).to receive(:send_message).with(chat_id: 141_733_544, text: described_class::MENSAJE_ERROR)
+
+      described_class.procesar(bot, callback)
+    end
+
     def callback
       instance_double(Telegram::Bot::Types::CallbackQuery, data: 'recomendaciones_peliculas', message: mensaje)
     end

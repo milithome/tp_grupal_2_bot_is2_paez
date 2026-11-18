@@ -84,6 +84,10 @@ class Routes
     Recomendaciones.procesar(bot, message)
   end
 
+  on_callback_data_pattern(/\Arecomendacion:/) do |bot, message|
+    bot.api.answer_callback_query(callback_query_id: message.id)
+  end
+
   default do |bot, message|
     procesar_inicio(bot, message)
   end
