@@ -20,4 +20,12 @@ describe RecomendacionesPorGusto do
   it 'No se puede crear con mas vista de decada vacia' do
     expect { described_class.new('Matrix', '', 'Proyecto Salvacion') }.to raise_error(RecomendacionInvalida)
   end
+
+  it 'No se puede crear con mas vista de decada nil' do
+    expect { described_class.new('Matrix', nil, 'Proyecto Salvacion') }.to raise_error(RecomendacionInvalida)
+  end
+
+  it 'No se puede crear con mas novedosa vacia' do
+    expect { described_class.new('Matrix', 'Interstellar', '') }.to raise_error(RecomendacionInvalida)
+  end
 end
