@@ -9,6 +9,7 @@ require "#{File.dirname(__FILE__)}/calificaciones"
 require "#{File.dirname(__FILE__)}/menu"
 require "#{File.dirname(__FILE__)}/bienvenida"
 require "#{File.dirname(__FILE__)}/recomendaciones"
+require "#{File.dirname(__FILE__)}/lista"
 
 MENSAJE_ERROR_API = 'No pude comunicarme con el servicio. Intentá nuevamente en unos instantes.'.freeze
 
@@ -62,6 +63,10 @@ class Routes
   on_callback_data_pattern(/\Amenu_novedades\z/) do |bot, message|
     bot.api.answer_callback_query(callback_query_id: message.id)
     Novedades.mostrar_menu(bot, message)
+  end
+
+  on_callback_data_pattern(/\Alista:agregar:/) do |bot, message|
+    Lista.procesar(bot, message)
   end
 
   on_callback_data_pattern(/\Amenu_(mi_lista)\z/) do |bot, message|

@@ -80,6 +80,34 @@ def when_i_press_novedad(token, tipo, filas, id_contenido)
   then_i_answer_callback_query(token, query_id)
 end
 
+def when_i_press_agregar_a_lista(token, id_contenido)
+  query_id = '608740940475689651'
+  body = {
+    "ok": true, "result": [{
+      "update_id": 866_033_907,
+      "callback_query": {
+        "id": query_id,
+        "from": { "id": 141_733_544, "is_bot": false, "first_name": 'Emilio', "last_name": 'Gutter', "username": 'egutter', "language_code": 'en' },
+        "message": {
+          "message_id": 13,
+          "from": { "id": 715_612_264, "is_bot": true, "first_name": 'fiuba-memo2-prueba', "username": 'fiuba_memo2_bot' },
+          "chat": { "id": 141_733_544, "first_name": 'Emilio', "last_name": 'Gutter', "username": 'egutter', "type": 'private' },
+          "date": 1_595_282_006,
+          "text": 'House of the Dragon (T1C1)',
+          "reply_markup": Lista.teclado('S101').to_compact_hash
+        },
+        "chat_instance": '2671782303129352872',
+        "data": "lista:agregar:#{id_contenido}"
+      }
+    }]
+  }
+
+  stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
+    .to_return(body: body.to_json, status: 200, headers: { 'Content-Length' => 3 })
+
+  then_i_answer_callback_query(token, query_id)
+end
+
 def then_i_get_text(token, message_text)
   body = { "ok": true,
            "result": { "message_id": 12,
@@ -528,6 +556,21 @@ describe 'BotClient' do
       .to_return(status: 500, body: '')
   end
 
+  def stub_agregar_a_lista_exitoso
+    stub_request(:post, "#{api_url}/lista")
+      .with(
+        body: { chat_id: chat_id, id_contenido: 'S101' }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+      .to_return(
+        status: 201,
+        body: {
+          resultado: 'contenido_agregado',
+          mensaje: 'El capítulo 1 de la temporada 1 de la serie House of the Dragon se agregó correctamente a tu lista.'
+        }.to_json
+      )
+  end
+
   def stub_calificacion_exitosa
     stub_request(:post, "#{api_url}/calificaciones")
       .with(
@@ -702,6 +745,15 @@ describe 'BotClient' do
 
     expect(respuesta).to have_been_requested.once
     expect(a_request(:post, "https://api.telegram.org/bot#{token}/answerCallbackQuery")).to have_been_requested.once
+  end
+
+  it 'agrega la novedad a la lista sin enviar mensaje' do
+    stub = stub_agregar_a_lista_exitoso
+    when_i_press_agregar_a_lista(token, 'S101')
+    app.run_once
+
+    expect(stub).to have_been_requested.once
+    expect(a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")).not_to have_been_made
   end
 
   it 'muestra un mensaje de error si el botón no es válido' do
