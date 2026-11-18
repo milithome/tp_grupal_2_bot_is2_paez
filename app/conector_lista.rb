@@ -1,6 +1,13 @@
 require 'json'
 
 class ConectorLista
+  RESULTADOS = {
+    'contenido_agregado' => :contenido_agregado,
+    'contenido_ya_en_lista' => :contenido_ya_en_lista
+  }.freeze
+
+  ERROR_CONTENIDO_NO_EXISTE = 'contenido_no_existe'.freeze
+
   def initialize(connection)
     @connection = connection
   end
@@ -14,6 +21,8 @@ class ConectorLista
     end
 
     procesar_respuesta(response)
+  rescue Faraday::Error => e
+    raise ErrorConexionApi, e.message
   end
 
   private
@@ -21,14 +30,25 @@ class ConectorLista
   def procesar_respuesta(response)
     cuerpo = JSON.parse(response.body)
 
-    return { estado: :contenido_ya_en_lista, mensaje: cuerpo['mensaje'] } if response.status == 409
+    return resultado(cuerpo, 'contenido_ya_en_lista') if response.status == 409
     return { estado: :contenido_no_existe } if contenido_inexistente?(response, cuerpo)
     raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}" unless response.success?
 
-    { estado: :contenido_agregado, mensaje: cuerpo['mensaje'] }
+    resultado(cuerpo, 'contenido_agregado')
+  rescue JSON::ParserError
+    raise ErrorRespuestaApi, 'La API devolvió una respuesta JSON inválida'
+  end
+
+  def resultado(cuerpo, esperado)
+    unless cuerpo['resultado'] == esperado &&
+           cuerpo['mensaje'].is_a?(String) && !cuerpo['mensaje'].strip.empty?
+      raise ErrorRespuestaApi, 'La API devolvió una respuesta de lista inválida'
+    end
+
+    { estado: RESULTADOS.fetch(esperado), mensaje: cuerpo['mensaje'] }
   end
 
   def contenido_inexistente?(response, cuerpo)
-    response.status == 404 && cuerpo['error'] == 'contenido_no_existe'
+    response.status == 404 && cuerpo['error'] == ERROR_CONTENIDO_NO_EXISTE
   end
 end

@@ -406,5 +406,25 @@ describe ConectorApi do
 
       expect(agregar_a_lista).to eq(estado: :contenido_no_existe)
     end
+
+    it 'levanta ErrorRespuestaApi si la respuesta exitosa no trae mensaje' do
+      stub_agregar_a_lista(status: 201, body: { resultado: 'contenido_agregado' })
+
+      expect { agregar_a_lista }.to raise_error(ErrorRespuestaApi, /lista inválida/)
+    end
+
+    it 'levanta ErrorRespuestaApi si el JSON es inválido' do
+      stub_request(:post, "#{api_url}/lista")
+        .to_return(status: 201, body: 'esto no es json')
+
+      expect { agregar_a_lista }.to raise_error(ErrorRespuestaApi, /JSON inválida/)
+    end
+
+    it 'levanta ErrorConexionApi si falla la conexión' do
+      stub_request(:post, "#{api_url}/lista")
+        .to_raise(Faraday::ConnectionFailed.new('boom'))
+
+      expect { agregar_a_lista }.to raise_error(ErrorConexionApi, /boom/)
+    end
   end
 end
