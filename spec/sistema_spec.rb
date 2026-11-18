@@ -33,17 +33,35 @@ describe Sistema do
   end
 
   describe '#obtener_recomendaciones' do
-    it 'delega la consulta en ConectorApi y devuelve su resultado' do
+    it 'delega la consulta en ConectorApi y crea las recomendaciones por gusto' do
       allow(conector_api).to receive(:obtener_recomendaciones)
         .with(contenido: 'series', chat_id: chat_id)
         .and_return(resultado_recomendaciones)
 
-      expect(sistema.obtener_recomendaciones(contenido: 'series', chat_id: chat_id)).to eq(resultado_recomendaciones)
+      expect(obtener).to have_attributes(mas_likeada: 'Chernobyl', mas_vista_decada: 'Devs', mas_novedosa: 'Vision Quest')
+    end
+
+    it 'agrega (Volver a ver) a la mas likeada cuando ya fue vista' do
+      allow(conector_api).to receive(:obtener_recomendaciones).and_return(recomendaciones_con_mas_likeada_vista)
+
+      expect(obtener.mas_likeada).to eq('Chernobyl (Volver a ver)')
+    end
+
+    def obtener
+      sistema.obtener_recomendaciones(contenido: 'series', chat_id: chat_id)
     end
 
     def resultado_recomendaciones
       {
         'mas_likeada' => { 'nombre' => 'Chernobyl', 'vista' => false },
+        'mas_vista_decada' => { 'nombre' => 'Devs', 'vista' => false },
+        'mas_novedosa' => { 'nombre' => 'Vision Quest', 'vista' => false }
+      }
+    end
+
+    def recomendaciones_con_mas_likeada_vista
+      {
+        'mas_likeada' => { 'nombre' => 'Chernobyl', 'vista' => true },
         'mas_vista_decada' => { 'nombre' => 'Devs', 'vista' => false },
         'mas_novedosa' => { 'nombre' => 'Vision Quest', 'vista' => false }
       }

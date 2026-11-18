@@ -1,3 +1,5 @@
+require_relative 'recomendaciones_por_gusto'
+
 class Sistema
   def initialize(conector_api)
     @conector_api = conector_api
@@ -15,7 +17,13 @@ class Sistema
   end
 
   def obtener_recomendaciones(contenido:, chat_id:)
-    @conector_api.obtener_recomendaciones(contenido: contenido, chat_id: chat_id)
+    cuerpo = @conector_api.obtener_recomendaciones(contenido: contenido, chat_id: chat_id)
+
+    RecomendacionesPorGusto.new(
+      nombre_para(cuerpo.fetch('mas_likeada')),
+      cuerpo.fetch('mas_vista_decada').fetch('nombre'),
+      cuerpo.fetch('mas_novedosa').fetch('nombre')
+    )
   end
 
   def obtener_estado_registro(chat_id:)
@@ -28,5 +36,13 @@ class Sistema
       id_contenido: id_contenido,
       calificacion: calificacion
     )
+  end
+
+  private
+
+  def nombre_para(recomendacion)
+    return recomendacion.fetch('nombre') unless recomendacion.fetch('vista')
+
+    "#{recomendacion.fetch('nombre')} (Volver a ver)"
   end
 end
