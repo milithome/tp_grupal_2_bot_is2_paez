@@ -94,7 +94,7 @@ def when_i_press_agregar_a_lista(token, id_contenido)
           "chat": { "id": 141_733_544, "first_name": 'Emilio', "last_name": 'Gutter', "username": 'egutter', "type": 'private' },
           "date": 1_595_282_006,
           "text": 'House of the Dragon (T1C1)',
-          "reply_markup": Lista.teclado('S101').to_compact_hash
+          "reply_markup": Lista.teclado(id_contenido).to_compact_hash
         },
         "chat_instance": '2671782303129352872',
         "data": "lista:agregar:#{id_contenido}"
@@ -588,10 +588,10 @@ describe 'BotClient' do
       .to_return(status: 500, body: '')
   end
 
-  def stub_agregar_a_lista_exitoso
+  def stub_agregar_a_lista_exitoso(id_contenido = 'S101')
     stub_request(:post, "#{api_url}/lista")
       .with(
-        body: { chat_id: chat_id, id_contenido: 'S101' }.to_json,
+        body: { chat_id: chat_id, id_contenido: id_contenido }.to_json,
         headers: { 'Content-Type' => 'application/json' }
       )
       .to_return(
@@ -603,10 +603,10 @@ describe 'BotClient' do
       )
   end
 
-  def stub_agregar_a_lista_duplicado
+  def stub_agregar_a_lista_duplicado(id_contenido = 'S101')
     stub_request(:post, "#{api_url}/lista")
       .with(
-        body: { chat_id: chat_id, id_contenido: 'S101' }.to_json,
+        body: { chat_id: chat_id, id_contenido: id_contenido }.to_json,
         headers: { 'Content-Type' => 'application/json' }
       )
       .to_return(
@@ -884,6 +884,33 @@ describe 'BotClient' do
     app.run_once
 
     expect(respuesta).to have_been_requested.once
+  end
+
+  it 'agrega una recomendación a la lista sin enviar mensaje' do
+    stub = stub_agregar_a_lista_exitoso('P002')
+    when_i_press_agregar_a_lista(token, 'P002')
+    app.run_once
+
+    expect(stub).to have_been_requested.once
+    expect(a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")).not_to have_been_made
+  end
+
+  it 'avisa cuando la recomendación ya estaba en la lista' do
+    stub_agregar_a_lista_duplicado('P002')
+    mensaje = then_i_get_text(token, 'El contenido ya se encuentra en la lista.')
+    when_i_press_agregar_a_lista(token, 'P002')
+    app.run_once
+
+    expect(mensaje).to have_been_requested.once
+  end
+
+  it 'muestra un mensaje de error si no se puede agregar la recomendación' do
+    stub_agregar_a_lista_con_error
+    mensaje = then_i_get_text(token, Lista::MENSAJE_ERROR)
+    when_i_press_agregar_a_lista(token, 'P002')
+    app.run_once
+
+    expect(mensaje).to have_been_requested.once
   end
 
   def recomendaciones_pelicula_esperada
