@@ -40,5 +40,14 @@ describe Lista do
 
       described_class.procesar(bot, callback('lista:agregar:P001'))
     end
+
+    it 'informa que el contenido ya se encuentra en la lista' do
+      stub_agregar(estado: :contenido_ya_en_lista, mensaje: 'El contenido ya se encuentra en la lista.')
+
+      expect(api).to receive(:send_message)
+        .with(chat_id: 141_733_544, text: 'El contenido ya se encuentra en la lista.')
+
+      described_class.procesar(bot, callback('lista:agregar:P001'))
+    end
   end
 end

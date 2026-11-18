@@ -20,7 +20,16 @@ class Lista
     datos = PATRON_CALLBACK.match(message.data)
     return if datos.nil?
 
-    agregar(message, datos)
+    confirmar(bot, message, agregar(message, datos))
+  end
+
+  def self.confirmar(bot, message, resultado)
+    return unless resultado[:estado] == :contenido_ya_en_lista
+
+    bot.api.send_message(
+      chat_id: message.message.chat.id,
+      text: resultado[:mensaje]
+    )
   end
 
   def self.agregar(message, datos)
