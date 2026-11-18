@@ -491,6 +491,14 @@ describe 'BotClient' do
   let(:token) { 'fake_token' }
   let(:chat_id) { 141_733_544 }
 
+  let(:contenidos_mi_lista) do
+    [
+      { 'tipo' => 'pelicula', 'titulo' => 'Volver al futuro' },
+      { 'tipo' => 'serie', 'titulo' => 'Breaking Bad', 'temporada' => '1', 'capitulo' => '1' },
+      { 'tipo' => 'miniserie', 'titulo' => 'Chernobyl', 'capitulo' => '1' }
+    ]
+  end
+
   def novedades_series
     [
       { 'id_contenido' => 'S101', 'titulo' => 'House of the Dragon', 'temporada' => '1', 'cap' => '1' },
@@ -934,5 +942,34 @@ describe 'BotClient' do
     app.run_once
     expect(respuesta).to have_been_requested.once
     expect(a_request(:post, "https://api.telegram.org/bot#{token}/answerCallbackQuery")).to have_been_requested.once
+  end
+
+  def stub_lista(chat_id, contenidos)
+    stub_request(:get, "#{api_url}/lista/#{chat_id}")
+      .to_return(status: 200, body: { contenidos: contenidos }.to_json)
+  end
+
+  def stub_mensaje_mi_lista(token, contenidos)
+    stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+      .with(body: {
+              'chat_id' => chat_id.to_s,
+              'text' => MiLista::TEXTO_MENU,
+              'reply_markup' => MiLista.teclado(contenidos).to_json
+            })
+      .to_return(status: 200, body: { ok: true }.to_json)
+  end
+
+  it 'muestra los contenidos de Mi Lista' do
+    stub_lista(chat_id, contenidos_mi_lista)
+    mensaje = stub_mensaje_mi_lista(token, contenidos_mi_lista)
+    when_i_send_keyboard_updates(token, Menu::TEXTO, 'menu_mi_lista')
+    app.run_once
+    expect(mensaje).to have_been_requested
+  end
+
+  it 'responde al callback de un contenido sin realizar acciones' do
+    when_i_send_keyboard_updates(token, MiLista::TEXTO_MENU, 'mi_lista_sin_accion:0')
+    app.run_once
+    expect(WebMock).to have_requested(:post, %r{/answerCallbackQuery}).once
   end
 end
