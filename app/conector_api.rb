@@ -3,7 +3,7 @@ require 'json'
 require 'debug'
 require "#{File.dirname(__FILE__)}/conector_calificaciones"
 
-class ConectorApi
+class ConectorApi # rubocop:disable Metrics/ClassLength
   ESTADOS_REGISTRO = %w[
     registro_no_iniciado
     esperando_email
@@ -76,7 +76,11 @@ class ConectorApi
     )
   end
 
-  def obtener_recomendaciones(contenido:, chat_id:) end
+  def obtener_recomendaciones(contenido:, chat_id:)
+    response = @connection.get("recomendaciones/#{contenido}", tipo: chat_id)
+
+    JSON.parse(response.body)
+  end
 
   private
 

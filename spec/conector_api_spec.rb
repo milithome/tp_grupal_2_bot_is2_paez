@@ -197,6 +197,29 @@ describe ConectorApi do
     end
   end
 
+  describe '#obtener_recomendaciones' do
+    def recomendaciones
+      {
+        'mas_likeada' => { 'nombre' => 'Chernobyl', 'vista' => false },
+        'mas_vista_decada' => { 'nombre' => 'Devs', 'vista' => false },
+        'mas_novedosa' => { 'nombre' => 'Vision Quest', 'vista' => false }
+      }
+    end
+
+    def stub_recomendaciones
+      stub_request(:get, "#{api_url}/recomendaciones/series")
+        .with(query: { tipo: 141_733_544 })
+        .to_return(status: 200, body: recomendaciones.to_json)
+    end
+
+    it 'devuelve las recomendaciones que informa la API' do
+      stub = stub_recomendaciones
+
+      expect(conector.obtener_recomendaciones(contenido: 'series', chat_id: 141_733_544)).to eq(recomendaciones)
+      expect(stub).to have_been_requested.once
+    end
+  end
+
   describe '#obtener_estado_registro' do
     it 'devuelve registro_exitoso cuando la API informa que el usuario esta registrado' do
       usuario_registrado
