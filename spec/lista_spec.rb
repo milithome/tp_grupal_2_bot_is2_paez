@@ -24,6 +24,10 @@ describe Lista do
       .and_return(resultado)
   end
 
+  def stub_error(error)
+    allow(sistema).to receive(:agregar_a_lista).and_raise(error)
+  end
+
   describe '.teclado' do
     let(:boton) { described_class.teclado('P001').inline_keyboard.flatten.first }
 
@@ -46,6 +50,35 @@ describe Lista do
 
       expect(api).to receive(:send_message)
         .with(chat_id: 141_733_544, text: 'El contenido ya se encuentra en la lista.')
+
+      described_class.procesar(bot, callback('lista:agregar:P001'))
+    end
+
+    it 'solo responde el callback si los datos no son de lista' do
+      expect(api).to receive(:answer_callback_query).twice
+      expect(api).not_to receive(:send_message)
+      expect(sistema).not_to receive(:agregar_a_lista)
+
+      ['otra_cosa', 'lista:agregar:X001'].each { |dato| described_class.procesar(bot, callback(dato)) }
+    end
+
+    it 'muestra el mensaje de error si el contenido no existe' do
+      stub_agregar(estado: :contenido_no_existe)
+      expect(api).to receive(:send_message).with(chat_id: 141_733_544, text: described_class::MENSAJE_ERROR)
+
+      described_class.procesar(bot, callback('lista:agregar:P001'))
+    end
+
+    it 'muestra el mensaje de error si falla la conexión con la API' do
+      stub_error(ErrorConexionApi.new('boom'))
+      expect(api).to receive(:send_message).with(chat_id: 141_733_544, text: described_class::MENSAJE_ERROR)
+
+      described_class.procesar(bot, callback('lista:agregar:P001'))
+    end
+
+    it 'muestra el mensaje de error si la API devuelve una respuesta inesperada' do
+      stub_error(ErrorRespuestaApi.new('HTTP 500'))
+      expect(api).to receive(:send_message).with(chat_id: 141_733_544, text: described_class::MENSAJE_ERROR)
 
       described_class.procesar(bot, callback('lista:agregar:P001'))
     end

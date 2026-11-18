@@ -5,6 +5,7 @@ require "#{File.dirname(__FILE__)}/conector_api"
 class Lista
   PATRON_CALLBACK = /\Alista:agregar:(?<id_contenido>[PMS]\d+)\z/
   TEXTO_BOTON = 'Agregar a mi lista'.freeze
+  MENSAJE_ERROR = 'No se pudo agregar el contenido a tu lista. Intentá nuevamente.'.freeze
 
   def self.teclado(id_contenido)
     boton = Telegram::Bot::Types::InlineKeyboardButton.new(
@@ -21,15 +22,20 @@ class Lista
     return if datos.nil?
 
     confirmar(bot, message, agregar(message, datos))
+  rescue ErrorConexionApi, ErrorRespuestaApi
+    enviar_error(bot, message)
   end
 
   def self.confirmar(bot, message, resultado)
-    return unless resultado[:estado] == :contenido_ya_en_lista
-
-    bot.api.send_message(
-      chat_id: message.message.chat.id,
-      text: resultado[:mensaje]
-    )
+    case resultado[:estado]
+    when :contenido_ya_en_lista
+      bot.api.send_message(
+        chat_id: message.message.chat.id,
+        text: resultado[:mensaje]
+      )
+    when :contenido_no_existe
+      enviar_error(bot, message)
+    end
   end
 
   def self.agregar(message, datos)
@@ -41,6 +47,10 @@ class Lista
 
   def self.sistema
     Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+  end
+
+  def self.enviar_error(bot, message)
+    bot.api.send_message(chat_id: message.message.chat.id, text: MENSAJE_ERROR)
   end
 
   def self.responder_callback(bot, callback_query_id)
