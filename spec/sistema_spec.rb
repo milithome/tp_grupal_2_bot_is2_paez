@@ -34,13 +34,19 @@ describe Sistema do
 
   describe '#obtener_recomendaciones' do
     it 'delega la consulta en ConectorApi y devuelve su resultado' do
-      resultado = { 'mensaje' => 'Recomendaciones' }
-
       allow(conector_api).to receive(:obtener_recomendaciones)
         .with(contenido: 'series', chat_id: chat_id)
-        .and_return(resultado)
+        .and_return(resultado_recomendaciones)
 
-      expect(sistema.obtener_recomendaciones(contenido: 'series', chat_id: chat_id)).to eq(resultado)
+      expect(sistema.obtener_recomendaciones(contenido: 'series', chat_id: chat_id)).to eq(resultado_recomendaciones)
+    end
+
+    def resultado_recomendaciones
+      {
+        'mas_likeada' => { 'nombre' => 'Chernobyl', 'vista' => false },
+        'mas_vista_decada' => { 'nombre' => 'Devs', 'vista' => false },
+        'mas_novedosa' => { 'nombre' => 'Vision Quest', 'vista' => false }
+      }
     end
   end
 
