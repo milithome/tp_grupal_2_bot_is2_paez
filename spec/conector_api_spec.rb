@@ -212,11 +212,24 @@ describe ConectorApi do
         .to_return(status: 200, body: recomendaciones.to_json)
     end
 
+    def stub_recomendaciones_con_error
+      stub_request(:get, "#{api_url}/recomendaciones/series")
+        .with(query: { tipo: 141_733_544 })
+        .to_return(status: 500, body: '')
+    end
+
     it 'devuelve las recomendaciones que informa la API' do
       stub = stub_recomendaciones
 
       expect(conector.obtener_recomendaciones(contenido: 'series', chat_id: 141_733_544)).to eq(recomendaciones)
       expect(stub).to have_been_requested.once
+    end
+
+    it 'levanta ErrorRespuestaApi si la API responde 500' do
+      stub_recomendaciones_con_error
+
+      expect { conector.obtener_recomendaciones(contenido: 'series', chat_id: 141_733_544) }
+        .to raise_error(ErrorRespuestaApi, /HTTP 500/)
     end
   end
 
