@@ -12,4 +12,8 @@ describe RecomendacionesPorGusto do
   it 'No se puede crear con mas likeada vacia' do
     expect { described_class.new('', 'Interstellar', 'Proyecto Salvacion') }.to raise_error(RecomendacionInvalida)
   end
+
+  it 'No se puede crear con mas likeada nil' do
+    expect { described_class.new(nil, 'Interstellar', 'Proyecto Salvacion') }.to raise_error(RecomendacionInvalida)
+  end
 end
