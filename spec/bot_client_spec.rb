@@ -458,7 +458,7 @@ describe 'BotClient' do
     }
 
     stub_request(:get, "#{api_url}/recomendaciones/#{contenido}")
-      .with(query: { tipo: chat_id })
+      .with(query: { chat_id: chat_id })
       .to_return(status: 200, body: cuerpo.to_json)
   end
 

@@ -208,13 +208,13 @@ describe ConectorApi do
 
     def stub_recomendaciones
       stub_request(:get, "#{api_url}/recomendaciones/series")
-        .with(query: { tipo: 141_733_544 })
+        .with(query: { chat_id: 141_733_544 })
         .to_return(status: 200, body: recomendaciones.to_json)
     end
 
     def stub_recomendaciones_con_error
       stub_request(:get, "#{api_url}/recomendaciones/series")
-        .with(query: { tipo: 141_733_544 })
+        .with(query: { chat_id: 141_733_544 })
         .to_return(status: 500, body: '')
     end
 
@@ -234,7 +234,7 @@ describe ConectorApi do
 
     it 'levanta ErrorConexionApi si falla la conexión' do
       stub_request(:get, "#{api_url}/recomendaciones/series")
-        .with(query: { tipo: 141_733_544 })
+        .with(query: { chat_id: 141_733_544 })
         .to_raise(Faraday::ConnectionFailed.new('boom'))
 
       expect { conector.obtener_recomendaciones(contenido: 'series', chat_id: 141_733_544) }
