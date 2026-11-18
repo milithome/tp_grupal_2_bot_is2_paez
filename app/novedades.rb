@@ -55,7 +55,7 @@ class Novedades
     botones = novedades.map do |novedad|
       Telegram::Bot::Types::InlineKeyboardButton.new(
         text: descripcion(tipo, novedad),
-        callback_data: 'novedad'
+        callback_data: "novedad:#{novedad['id_contenido']}"
       )
     end
 

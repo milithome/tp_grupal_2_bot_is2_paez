@@ -117,9 +117,9 @@ def then_i_get_novedades_con_leyenda(token, texto:, filas:)
                        "text": texto } }
 
   reply_markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(
-    inline_keyboard: filas.map do |fila|
-      fila.map do |label|
-        Telegram::Bot::Types::InlineKeyboardButton.new(text: label, callback_data: 'novedad')
+    inline_keyboard: filas.each_slice(2).map do |fila|
+      fila.map do |label, id_contenido|
+        Telegram::Bot::Types::InlineKeyboardButton.new(text: label, callback_data: "novedad:#{id_contenido}")
       end
     end
   )
@@ -386,15 +386,15 @@ describe 'BotClient' do
 
   def novedades_series
     [
-      { 'titulo' => 'House of the Dragon', 'temporada' => '1', 'cap' => '1' },
-      { 'titulo' => 'Stranger Things', 'temporada' => '4', 'cap' => '9' }
+      { 'id_contenido' => 'S101', 'titulo' => 'House of the Dragon', 'temporada' => '1', 'cap' => '1' },
+      { 'id_contenido' => 'S102', 'titulo' => 'Stranger Things', 'temporada' => '4', 'cap' => '9' }
     ]
   end
 
   def novedades_miniseries
     [
-      { 'titulo' => 'Chernobyl', 'cap' => '1' },
-      { 'titulo' => "The Queen's Gambit", 'cap' => '3' }
+      { 'id_contenido' => 'M201', 'titulo' => 'Chernobyl', 'cap' => '1' },
+      { 'id_contenido' => 'M202', 'titulo' => "The Queen's Gambit", 'cap' => '3' }
     ]
   end
 
@@ -435,6 +435,19 @@ describe 'BotClient' do
 
   def mensaje_novedades_miniseries
     "Novedades de miniseries de la semana:\n1. Chernobyl - Capítulo 1"
+  end
+
+  def filas_novedades_series
+    [['House of the Dragon (T1C1)', 'S101'], ['Stranger Things (T4C9)', 'S102']]
+  end
+
+  def filas_novedades_miniseries
+    [['Chernobyl (C1)', 'M201'], ["The Queen's Gambit (C3)", 'M202']]
+  end
+
+  def pedir_novedades(token, tipo, texto, filas)
+    when_i_send_keyboard_updates(token, 'Novedades de la semana', "novedades_#{tipo}")
+    then_i_get_novedades_con_leyenda(token, texto: texto, filas: filas)
   end
 
   def stub_novedades(tipo, mensaje:, novedades: [])
@@ -603,16 +616,14 @@ describe 'BotClient' do
 
   it 'muestra la leyenda de T y C al listar novedades de series' do
     stub_novedades('series', mensaje: mensaje_novedades_series, novedades: novedades_series)
-    when_i_send_keyboard_updates(token, 'Novedades de la semana', 'novedades_series')
-    respuesta = then_i_get_novedades_con_leyenda(token, texto: leyenda_series, filas: [['House of the Dragon (T1C1)', 'Stranger Things (T4C9)']])
+    respuesta = pedir_novedades(token, 'series', leyenda_series, filas_novedades_series)
     app.run_once
     expect(respuesta).to have_been_requested.once
   end
 
   it 'muestra la leyenda de C al listar novedades de miniseries' do
     stub_novedades('miniseries', mensaje: mensaje_novedades_miniseries, novedades: novedades_miniseries)
-    when_i_send_keyboard_updates(token, 'Novedades de la semana', 'novedades_miniseries')
-    respuesta = then_i_get_novedades_con_leyenda(token, texto: leyenda_miniseries, filas: [['Chernobyl (C1)', "The Queen's Gambit (C3)"]])
+    respuesta = pedir_novedades(token, 'miniseries', leyenda_miniseries, filas_novedades_miniseries)
     app.run_once
     expect(respuesta).to have_been_requested.once
   end
