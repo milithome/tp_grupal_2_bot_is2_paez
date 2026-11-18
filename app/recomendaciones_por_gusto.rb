@@ -4,7 +4,7 @@ class RecomendacionesPorGusto
   def initialize(mas_likeada, mas_vista_decada, mas_novedosa)
     raise RecomendacionInvalida if mas_likeada.nil? || mas_likeada.empty?
     raise RecomendacionInvalida if mas_vista_decada.nil? || mas_vista_decada.empty?
-    raise RecomendacionInvalida if mas_novedosa.empty?
+    raise RecomendacionInvalida if mas_novedosa.nil? || mas_novedosa.empty?
 
     @mas_likeada = mas_likeada
     @mas_vista_decada = mas_vista_decada
