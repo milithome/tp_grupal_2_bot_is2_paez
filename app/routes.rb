@@ -50,16 +50,6 @@ class Routes
     Novedades.procesar(bot, message)
   end
 
-  Novedades::ENCABEZADOS.values.uniq.each do |titulo|
-    on_response_to(titulo) do |bot, message|
-      bot.api.answer_callback_query(callback_query_id: message.id)
-    end
-  end
-
-  on_response_to('Últimos capítulos agregados:') do |bot, message|
-    bot.api.answer_callback_query(callback_query_id: message.id)
-  end
-
   on_callback_data_pattern(/\Acalificar:/) do |bot, message|
     Calificaciones.procesar(bot, message)
   end
