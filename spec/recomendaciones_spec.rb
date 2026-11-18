@@ -13,8 +13,7 @@ describe Recomendaciones do
     let(:api) { double('api', send_message: nil) } # rubocop:disable RSpec/VerifiedDoubles
     let(:bot) { instance_double(Telegram::Bot::Client, api: api) }
 
-    it 'procesa pedido de recomendaciones' do # rubocop:disable RSpec/ExampleLength
-      skip('Pending')
+    it 'procesa pedido de recomendaciones' do
       allow(described_class).to receive(:obtener_recomendaciones).and_return(resultado)
       expect(api).to receive(:send_message).with(
         chat_id: 141_733_544, text: 'Recomendaciones de peliculas:', reply_markup: teclado_esperado
@@ -24,7 +23,7 @@ describe Recomendaciones do
     end
 
     def callback
-      instance_double(Telegram::Bot::Types::CallbackQuery, data: 'recomendaciones_series', message: mensaje)
+      instance_double(Telegram::Bot::Types::CallbackQuery, data: 'recomendaciones_peliculas', message: mensaje)
     end
 
     def mensaje
@@ -33,12 +32,7 @@ describe Recomendaciones do
     end
 
     def resultado
-      {
-        'mensaje' => 'Recomendaciones de series:',
-        'mas_likeada' => { 'nombre' => 'Matrix', 'vista' => false },
-        'mas_vista_decada' => { 'nombre' => 'Interstellar', 'vista' => false },
-        'mas_novedosa' => { 'nombre' => 'Dungeons And Dragons', 'vista' => false }
-      }
+      RecomendacionesPorGusto.new('Matrix', 'Interstellar', 'Dungeons And Dragons')
     end
 
     def teclado_esperado

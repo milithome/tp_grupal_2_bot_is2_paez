@@ -34,9 +34,33 @@ class Recomendaciones
 
   def self.procesar(bot, message)
     contenido = CONTENIDOS.fetch(message.data)
-    resultado = obtener_recomendaciones(contenido, chat_id: message.message.chat.id)
-    enviar(bot, message, resultado)
+    recomendaciones = obtener_recomendaciones(contenido, chat_id: message.message.chat.id)
+    enviar(bot, message, contenido, recomendaciones)
   rescue ErrorConexionApi, ErrorRespuestaApi, KeyError
     bot.api.send_message(chat_id: message.message.chat.id, text: MENSAJE_ERROR)
+  end
+
+  def self.enviar(bot, message, contenido, recomendaciones)
+    bot.api.send_message(
+      chat_id: message.message.chat.id,
+      text: "Recomendaciones de #{contenido}:",
+      reply_markup: teclado_recomendaciones(recomendaciones)
+    )
+  end
+
+  def self.obtener_recomendaciones(contenido, chat_id:)
+    Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+           .obtener_recomendaciones(contenido: contenido, chat_id: chat_id)
+  end
+
+  def self.teclado_recomendaciones(recomendaciones)
+    filas = CLAVES_RECOMENDACIONES.map do |clave|
+      [Telegram::Bot::Types::InlineKeyboardButton.new(
+        text: recomendaciones.public_send(clave),
+        callback_data: "recomendacion:#{clave}"
+      )]
+    end
+
+    Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: filas)
   end
 end
