@@ -71,6 +71,12 @@ describe Sistema do
       expect { obtener }.to raise_error(ErrorRespuestaApi, /recomendaciones inválidas/)
     end
 
+    it 'convierte un nombre vacío en ErrorRespuestaApi' do
+      allow(conector_api).to receive(:obtener_recomendaciones).and_return(resultado_con_nombre_vacio)
+
+      expect { obtener }.to raise_error(ErrorRespuestaApi, /recomendaciones inválidas/)
+    end
+
     def obtener
       sistema.obtener_recomendaciones(contenido: 'series', chat_id: chat_id)
     end
@@ -85,6 +91,10 @@ describe Sistema do
 
     def resultado_incompleto
       resultado_recomendaciones.reject { |clave, _| clave == 'mas_novedosa' }
+    end
+
+    def resultado_con_nombre_vacio
+      resultado_recomendaciones.merge('mas_likeada' => { 'nombre' => '', 'vista' => false })
     end
 
     def recomendaciones_con_mas_likeada_vista
