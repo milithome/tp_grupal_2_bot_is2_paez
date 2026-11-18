@@ -1,10 +1,12 @@
 require 'telegram/bot'
 require "#{File.dirname(__FILE__)}/sistema"
 require "#{File.dirname(__FILE__)}/conector_api"
+require "#{File.dirname(__FILE__)}/lista"
 
 class Novedades
   TEXTO_MENU = 'Novedades de la semana'.freeze
   MENSAJE_ERROR = 'No se pudieron obtener las novedades. Intente nuevamente.'.freeze
+  TEXTO_OPCIONES = 'Opciones'.freeze
 
   ENCABEZADOS = {
     'peliculas' => 'Últimas películas agregadas:',
@@ -37,6 +39,25 @@ class Novedades
     enviar(bot, message, respuesta_para(tipo))
   rescue ErrorConexionApi, ErrorRespuestaApi, KeyError
     enviar(bot, message, { texto: MENSAJE_ERROR, markup: nil })
+  end
+
+  def self.abrir_opciones(bot, message)
+    id_contenido = message.data.delete_prefix('novedad:')
+
+    bot.api.send_message(
+      chat_id: message.message.chat.id,
+      text: etiqueta(message),
+      reply_markup: Lista.teclado(id_contenido)
+    )
+  end
+
+  def self.etiqueta(message)
+    boton = botones_del_mensaje(message).find { |b| b.callback_data == message.data }
+    boton&.text || TEXTO_OPCIONES
+  end
+
+  def self.botones_del_mensaje(message)
+    message.message.reply_markup&.inline_keyboard&.flatten || []
   end
 
   def self.respuesta_para(tipo)
