@@ -2,11 +2,43 @@ require 'spec_helper'
 require "#{File.dirname(__FILE__)}/../app/lista"
 
 describe Lista do
+  let(:api) { double }
+  let(:bot) { double(api: api) }
+  let(:sistema) { instance_double(Sistema) }
+
+  before(:each) do
+    allow(api).to receive(:answer_callback_query)
+    allow(api).to receive(:send_message)
+    allow(described_class).to receive(:sistema).and_return(sistema)
+  end
+
+  def callback(dato, chat_id: 141_733_544)
+    chat = double(id: chat_id)
+    mensaje = double(chat: chat)
+    double(id: '608740940475689651', data: dato, message: mensaje)
+  end
+
+  def stub_agregar(resultado)
+    allow(sistema).to receive(:agregar_a_lista)
+      .with(chat_id: 141_733_544, id_contenido: 'P001')
+      .and_return(resultado)
+  end
+
   describe '.teclado' do
     let(:boton) { described_class.teclado('P001').inline_keyboard.flatten.first }
 
     it 'arma un botón para agregar el contenido a la lista' do
       expect([boton.text, boton.callback_data]).to eq(['Agregar a mi lista', 'lista:agregar:P001'])
+    end
+  end
+
+  describe '.procesar' do
+    it 'responde el callback y agrega el contenido sin enviar mensaje' do
+      stub_agregar(estado: :contenido_agregado, mensaje: 'La película Matrix se agregó correctamente a tu lista.')
+      expect(api).to receive(:answer_callback_query).with(callback_query_id: '608740940475689651')
+      expect(api).not_to receive(:send_message)
+
+      described_class.procesar(bot, callback('lista:agregar:P001'))
     end
   end
 end
