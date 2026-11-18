@@ -21,7 +21,7 @@ class Sistema
 
     RecomendacionesPorGusto.new(
       nombre_para(cuerpo.fetch('mas_likeada')),
-      cuerpo.fetch('mas_vista_decada').fetch('nombre'),
+      nombre_para(cuerpo.fetch('mas_vista_decada')),
       cuerpo.fetch('mas_novedosa').fetch('nombre')
     )
   end
