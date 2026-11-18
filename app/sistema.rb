@@ -40,6 +40,13 @@ class Sistema
     )
   end
 
+  def agregar_a_lista(chat_id:, id_contenido:)
+    @conector_api.agregar_a_lista(
+      chat_id: chat_id,
+      id_contenido: id_contenido
+    )
+  end
+
   private
 
   def nombre_para(recomendacion)

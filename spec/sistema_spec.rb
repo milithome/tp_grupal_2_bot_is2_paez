@@ -148,4 +148,24 @@ describe Sistema do
       expect(calificar).to eq(estado: :calificacion_registrada, mensaje: 'Confirmación')
     end
   end
+
+  describe '#agregar_a_lista' do
+    let(:mensaje) { 'La película Matrix se agregó correctamente a tu lista.' }
+
+    def agregar
+      sistema.agregar_a_lista(chat_id: chat_id, id_contenido: 'P001')
+    end
+
+    def stub_agregar(resultado)
+      allow(conector_api).to receive(:agregar_a_lista)
+        .with(chat_id: chat_id, id_contenido: 'P001')
+        .and_return(resultado)
+    end
+
+    it 'delega el alta en ConectorApi y devuelve su resultado' do
+      stub_agregar(estado: :contenido_agregado, mensaje: mensaje)
+
+      expect(agregar).to eq(estado: :contenido_agregado, mensaje: mensaje)
+    end
+  end
 end
