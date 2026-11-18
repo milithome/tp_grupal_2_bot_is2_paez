@@ -1,6 +1,7 @@
 require 'telegram/bot'
 require "#{File.dirname(__FILE__)}/sistema"
 require "#{File.dirname(__FILE__)}/conector_api"
+require "#{File.dirname(__FILE__)}/lista"
 
 class Recomendaciones
   TEXTO = 'Elija que tipo de recomendaciones quiere ver'.freeze
@@ -62,5 +63,9 @@ class Recomendaciones
     end
 
     Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: filas)
+  end
+
+  def self.abrir_opciones(bot, message)
+    Lista.abrir_opciones(bot, message, prefijo: 'recomendacion:')
   end
 end

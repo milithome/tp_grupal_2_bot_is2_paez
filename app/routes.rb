@@ -86,6 +86,7 @@ class Routes
 
   on_callback_data_pattern(/\Arecomendacion:/) do |bot, message|
     bot.api.answer_callback_query(callback_query_id: message.id)
+    Recomendaciones.abrir_opciones(bot, message)
   end
 
   default do |bot, message|

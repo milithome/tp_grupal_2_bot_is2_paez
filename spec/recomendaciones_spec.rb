@@ -68,4 +68,15 @@ describe Recomendaciones do
                                                                               %w[Miniseries recomendaciones_miniseries]
                                                                             ])
   end
+
+  describe '.abrir_opciones' do
+    let(:bot) { double }
+    let(:message) { double }
+
+    it 'delega la apertura de opciones en Lista' do
+      expect(Lista).to receive(:abrir_opciones).with(bot, message, prefijo: 'recomendacion:')
+
+      described_class.abrir_opciones(bot, message)
+    end
+  end
 end

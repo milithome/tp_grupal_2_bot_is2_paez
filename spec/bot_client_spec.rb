@@ -122,6 +122,38 @@ def then_i_get_text(token, message_text)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def when_i_press_recomendacion(token, id_contenido, botones)
+  query_id = '608740940475689651'
+  keyboard = botones.map do |nombre, id|
+    [{ 'text' => nombre, 'callback_data' => "recomendacion:#{id}" }]
+  end
+
+  body = {
+    "ok": true, "result": [{
+      "update_id": 866_033_907,
+      "callback_query": {
+        "id": query_id,
+        "from": { "id": 141_733_544, "is_bot": false, "first_name": 'Emilio', "last_name": 'Gutter', "username": 'egutter', "language_code": 'en' },
+        "message": {
+          "message_id": 626,
+          "from": { "id": 715_612_264, "is_bot": true, "first_name": 'fiuba-memo2-prueba', "username": 'fiuba_memo2_bot' },
+          "chat": { "id": 141_733_544, "first_name": 'Emilio', "last_name": 'Gutter', 'username' => 'egutter', "type": 'private' },
+          "date": 1_595_282_006,
+          "text": 'Recomendaciones de peliculas:',
+          "reply_markup": { "inline_keyboard": keyboard }
+        },
+        "chat_instance": '2671782303129352872',
+        "data": "recomendacion:#{id_contenido}"
+      }
+    }]
+  }
+
+  stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
+    .to_return(body: body.to_json, status: 200, headers: { 'Content-Length' => 3 })
+
+  then_i_answer_callback_query(token, query_id)
+end
+
 def then_i_get_keyboard_message(token, message_text)
   body = { "ok": true,
            "result": { "message_id": 12,
@@ -844,6 +876,14 @@ describe 'BotClient' do
     stubear_recomendaciones_pelicula
 
     assert_respuesta_valida(recomendaciones_pelicula_esperada)
+  end
+
+  it 'abre las opciones al tocar una recomendación' do
+    respuesta = then_i_get_opciones_lista(token, 'Matrix', 'P002')
+    when_i_press_recomendacion(token, 'P002', botones_recomendaciones_pelicula)
+    app.run_once
+
+    expect(respuesta).to have_been_requested.once
   end
 
   def recomendaciones_pelicula_esperada
