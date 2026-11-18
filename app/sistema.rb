@@ -24,6 +24,8 @@ class Sistema
       nombre_para(cuerpo.fetch('mas_vista_decada')),
       nombre_para(cuerpo.fetch('mas_novedosa'))
     )
+  rescue JSON::ParserError
+    raise ErrorRespuestaApi, 'La API devolvió recomendaciones inválidas'
   end
 
   def obtener_estado_registro(chat_id:)

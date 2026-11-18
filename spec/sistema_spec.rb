@@ -59,6 +59,12 @@ describe Sistema do
       expect(obtener.mas_novedosa).to eq('Vision Quest (Volver a ver)')
     end
 
+    it 'convierte un JSON inválido en ErrorRespuestaApi' do
+      allow(conector_api).to receive(:obtener_recomendaciones).and_raise(JSON::ParserError)
+
+      expect { obtener }.to raise_error(ErrorRespuestaApi, /recomendaciones inválidas/)
+    end
+
     def obtener
       sistema.obtener_recomendaciones(contenido: 'series', chat_id: chat_id)
     end
