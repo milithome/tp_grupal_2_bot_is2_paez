@@ -65,6 +65,12 @@ describe Sistema do
       expect { obtener }.to raise_error(ErrorRespuestaApi, /recomendaciones inválidas/)
     end
 
+    it 'convierte una respuesta incompleta en ErrorRespuestaApi' do
+      allow(conector_api).to receive(:obtener_recomendaciones).and_return(resultado_incompleto)
+
+      expect { obtener }.to raise_error(ErrorRespuestaApi, /recomendaciones inválidas/)
+    end
+
     def obtener
       sistema.obtener_recomendaciones(contenido: 'series', chat_id: chat_id)
     end
@@ -75,6 +81,10 @@ describe Sistema do
         'mas_vista_decada' => { 'nombre' => 'Devs', 'vista' => false },
         'mas_novedosa' => { 'nombre' => 'Vision Quest', 'vista' => false }
       }
+    end
+
+    def resultado_incompleto
+      resultado_recomendaciones.reject { |clave, _| clave == 'mas_novedosa' }
     end
 
     def recomendaciones_con_mas_likeada_vista

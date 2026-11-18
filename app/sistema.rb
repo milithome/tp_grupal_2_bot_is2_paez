@@ -24,7 +24,7 @@ class Sistema
       nombre_para(cuerpo.fetch('mas_vista_decada')),
       nombre_para(cuerpo.fetch('mas_novedosa'))
     )
-  rescue JSON::ParserError
+  rescue JSON::ParserError, KeyError
     raise ErrorRespuestaApi, 'La API devolvió recomendaciones inválidas'
   end
 
