@@ -131,6 +131,27 @@ def then_i_get_novedades_con_leyenda(token, texto:, filas:)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def then_i_get_recomendaciones_con_leyenda(token, texto:, botones:)
+  body = { "ok": true,
+           "result": { "message_id": 12,
+                       "from": { "id": 715_612_264, "is_bot": true, "first_name": 'fiuba-memo2-prueba', "username": 'fiuba_memo2_bot' },
+                       "chat": { "id": 141_733_544, "first_name": 'Emilio', "last_name": 'Gutter', "username": 'egutter', "type": 'private' },
+                       "date": 1_557_782_999,
+                       "text": texto } }
+
+  reply_markup = Telegram::Bot::Types::InlineKeyboardMarkup.new(
+    inline_keyboard: botones.map do |nombre, clave|
+      [Telegram::Bot::Types::InlineKeyboardButton.new(text: nombre, callback_data: "recomendacion:#{clave}")]
+    end
+  )
+
+  stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+    .with(body: { 'chat_id' => '141733544',
+                  'text' => texto,
+                  'reply_markup' => reply_markup.to_json })
+    .to_return(status: 200, body: body.to_json, headers: {})
+end
+
 def then_i_remove_keyboard(token)
   stub_request(:post, "https://api.telegram.org/bot#{token}/editMessageReplyMarkup")
     .with(
@@ -430,22 +451,15 @@ describe 'BotClient' do
   end
 
   def stub_recomendaciones(contenido, chat_id, likeada, vista_decada, novedosa)
+    cuerpo = {
+      mas_likeada: { nombre: likeada, vista: false },
+      mas_vista_decada: { nombre: vista_decada, vista: false },
+      mas_novedosa: { nombre: novedosa, vista: false }
+    }
+
     stub_request(:get, "#{api_url}/recomendaciones/#{contenido}")
       .with(query: { tipo: chat_id })
-      .to_return(status: 200, body: {
-                   mas_likeada: {
-                     nombre: likeada,
-                     vista: false
-                   },
-                   mas_vista_decada: {
-                     nombre: vista_decada,
-                     vista: false
-                   },
-                   mas_novedosa: {
-                     nombre: novedosa,
-                     vista: false
-                   }
-                 })
+      .to_return(status: 200, body: cuerpo.to_json)
   end
 
   def stub_novedades_con_error(tipo)
@@ -669,14 +683,22 @@ describe 'BotClient' do
     expect(a_request(:post, "https://api.telegram.org/bot#{token}/answerCallbackQuery")).to have_been_requested.once
   end
 
-  it 'muestra las recomendaciones de peliculas al presionar el botón' do # rubocop:disable RSpec/ExampleLength
-    skip('Pending')
+  it 'muestra las recomendaciones de peliculas al presionar el botón' do
+    stubear_recomendaciones_pelicula
+    respuesta = then_i_get_recomendaciones_con_leyenda(token, texto: 'Recomendaciones de peliculas:',
+                                                              botones: [['Matrix', 'mas_likeada'], ['Interstellar', 'mas_vista_decada'], ['Dungeons And Dragons', 'mas_novedosa']])
+
+    assert_respuesta_valida(respuesta)
+  end
+
+  def stubear_recomendaciones_pelicula
     stub_recomendaciones('peliculas', '141733544', 'Matrix', 'Interstellar', 'Dungeons And Dragons')
-    when_i_send_keyboard_updates(token, 'Elegí una de las siguientes opciones', 'recomendaciones_series')
-    respuesta = then_i_get_text(token, 'Recomendaciones de series:')
+    when_i_send_keyboard_updates(token, Recomendaciones::TEXTO, 'recomendaciones_peliculas')
+  end
 
+  def assert_respuesta_valida(respuesta)
     app.run_once
-
     expect(respuesta).to have_been_requested.once
+    expect(a_request(:post, "https://api.telegram.org/bot#{token}/answerCallbackQuery")).to have_been_requested.once
   end
 end
