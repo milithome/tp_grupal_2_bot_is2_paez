@@ -32,4 +32,19 @@ describe RecomendacionesPorGusto do
   it 'No se puede crear con mas novedosa nil' do
     expect { described_class.new('Matrix', 'Interstellar', nil) }.to raise_error(RecomendacionInvalida)
   end
+
+  it 'Guarda el id de contenido de cada recomendacion' do
+    recomendaciones = recomendaciones_con_ids
+
+    expect(recomendaciones.id_contenido('mas_likeada')).to eq 'P002'
+    expect(recomendaciones.id_contenido('mas_vista_decada')).to eq 'P003'
+    expect(recomendaciones.id_contenido('mas_novedosa')).to eq 'P004'
+  end
+
+  def recomendaciones_con_ids
+    described_class.new(
+      'Matrix', 'Interstellar', 'Proyecto Salvacion',
+      ids: { mas_likeada: 'P002', mas_vista_decada: 'P003', mas_novedosa: 'P004' }
+    )
+  end
 end
