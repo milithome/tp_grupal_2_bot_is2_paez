@@ -153,7 +153,7 @@ def then_i_get_novedades_menu(token)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
-def then_i_get_opciones_novedad(token, texto, id_contenido)
+def then_i_get_opciones_lista(token, texto, id_contenido)
   body = { "ok": true,
            "result": { "message_id": 13,
                        "from": { "id": 715_612_264, "is_bot": true, "first_name": 'fiuba-memo2-prueba', "username": 'fiuba_memo2_bot' },
@@ -759,7 +759,7 @@ describe 'BotClient' do
   end
 
   it 'abre las opciones al tocar una novedad' do
-    respuesta = then_i_get_opciones_novedad(token, 'House of the Dragon (T1C1)', 'S101')
+    respuesta = then_i_get_opciones_lista(token, 'House of the Dragon (T1C1)', 'S101')
     when_i_press_novedad(token, 'series', filas_novedades_series, 'S101')
     app.run_once
 

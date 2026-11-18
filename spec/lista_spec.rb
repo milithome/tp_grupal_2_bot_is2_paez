@@ -83,4 +83,35 @@ describe Lista do
       described_class.procesar(bot, callback('lista:agregar:P001'))
     end
   end
+
+  describe '.abrir_opciones' do
+    let(:api) { double }
+    let(:bot) { double(api: api) }
+    let(:chat) { double(id: 141_733_544) }
+
+    def teclado(texto, callback_data)
+      Telegram::Bot::Types::InlineKeyboardMarkup.new(
+        inline_keyboard: [[Telegram::Bot::Types::InlineKeyboardButton.new(text: texto, callback_data: callback_data)]]
+      )
+    end
+
+    def opciones(texto, id_contenido)
+      { chat_id: 141_733_544, text: texto, reply_markup: described_class.teclado(id_contenido) }
+    end
+
+    it 'envía el texto del botón tocado con las opciones de lista' do
+      mensaje = double(data: 'novedad:P001',
+                       message: double(chat: chat, reply_markup: teclado('Matrix', 'novedad:P001')))
+      expect(api).to receive(:send_message).with(opciones('Matrix', 'P001'))
+
+      described_class.abrir_opciones(bot, mensaje, prefijo: 'novedad:')
+    end
+
+    it 'usa un texto por defecto si no encuentra el botón' do
+      mensaje = double(data: 'novedad:P001', message: double(chat: chat, reply_markup: nil))
+      expect(api).to receive(:send_message).with(opciones(described_class::TEXTO_OPCIONES, 'P001'))
+
+      described_class.abrir_opciones(bot, mensaje, prefijo: 'novedad:')
+    end
+  end
 end

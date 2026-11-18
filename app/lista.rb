@@ -6,6 +6,7 @@ class Lista
   PATRON_CALLBACK = /\Alista:agregar:(?<id_contenido>[PMS]\d+)\z/
   TEXTO_BOTON = 'Agregar a mi lista'.freeze
   MENSAJE_ERROR = 'No se pudo agregar el contenido a tu lista. Intentá nuevamente.'.freeze
+  TEXTO_OPCIONES = 'Opciones'.freeze
 
   def self.teclado(id_contenido)
     boton = Telegram::Bot::Types::InlineKeyboardButton.new(
@@ -43,6 +44,25 @@ class Lista
       chat_id: message.message.chat.id,
       id_contenido: datos[:id_contenido]
     )
+  end
+
+  def self.abrir_opciones(bot, message, prefijo:)
+    id_contenido = message.data.delete_prefix(prefijo)
+
+    bot.api.send_message(
+      chat_id: message.message.chat.id,
+      text: etiqueta(message),
+      reply_markup: teclado(id_contenido)
+    )
+  end
+
+  def self.etiqueta(message)
+    boton = botones(message).find { |b| b.callback_data == message.data }
+    boton&.text || TEXTO_OPCIONES
+  end
+
+  def self.botones(message)
+    message.message.reply_markup&.inline_keyboard&.flatten || []
   end
 
   def self.sistema

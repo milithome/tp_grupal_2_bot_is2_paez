@@ -6,7 +6,6 @@ require "#{File.dirname(__FILE__)}/lista"
 class Novedades
   TEXTO_MENU = 'Novedades de la semana'.freeze
   MENSAJE_ERROR = 'No se pudieron obtener las novedades. Intente nuevamente.'.freeze
-  TEXTO_OPCIONES = 'Opciones'.freeze
 
   ENCABEZADOS = {
     'peliculas' => 'Últimas películas agregadas:',
@@ -42,13 +41,7 @@ class Novedades
   end
 
   def self.abrir_opciones(bot, message)
-    id_contenido = message.data.delete_prefix('novedad:')
-
-    bot.api.send_message(
-      chat_id: message.message.chat.id,
-      text: etiqueta(message),
-      reply_markup: Lista.teclado(id_contenido)
-    )
+    Lista.abrir_opciones(bot, message, prefijo: 'novedad:')
   end
 
   def self.etiqueta(message)
