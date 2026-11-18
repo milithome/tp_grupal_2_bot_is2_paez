@@ -2,6 +2,7 @@ require 'faraday'
 require 'json'
 require 'debug'
 require "#{File.dirname(__FILE__)}/conector_calificaciones"
+require "#{File.dirname(__FILE__)}/conector_lista"
 
 class ConectorApi # rubocop:disable Metrics/ClassLength
   ESTADOS_REGISTRO = %w[
@@ -30,6 +31,7 @@ class ConectorApi # rubocop:disable Metrics/ClassLength
     end
 
     @calificaciones = ConectorCalificaciones.new(@connection)
+    @lista = ConectorLista.new(@connection)
   end
 
   def registrar_usuario(chat_id:, texto:)
@@ -74,6 +76,10 @@ class ConectorApi # rubocop:disable Metrics/ClassLength
     @calificaciones.calificar_contenido(
       chat_id: chat_id, id_contenido: id_contenido, calificacion: calificacion
     )
+  end
+
+  def agregar_a_lista(chat_id:, id_contenido:)
+    @lista.agregar_a_lista(chat_id: chat_id, id_contenido: id_contenido)
   end
 
   def obtener_recomendaciones(contenido:, chat_id:)

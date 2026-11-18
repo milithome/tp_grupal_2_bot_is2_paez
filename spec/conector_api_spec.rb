@@ -343,4 +343,47 @@ describe ConectorApi do
       expect { calificar }.to raise_error(ErrorConexionApi, /boom/)
     end
   end
+
+  describe '#agregar_a_lista' do
+    let(:mensaje) { 'La película Matrix se agregó correctamente a tu lista.' }
+
+    def chat_id
+      141_733_544
+    end
+
+    def id_contenido
+      'P001'
+    end
+
+    def stub_agregar_a_lista(status:, body:)
+      stub_request(:post, "#{api_url}/lista")
+        .with(
+          body: {
+            chat_id: chat_id,
+            id_contenido: id_contenido
+          }.to_json,
+          headers: { 'Content-Type' => 'application/json' }
+        )
+        .to_return(status: status, body: body.to_json)
+    end
+
+    def agregar_a_lista
+      conector.agregar_a_lista(chat_id: chat_id, id_contenido: id_contenido)
+    end
+
+    it 'devuelve el estado y el mensaje cuando la API agrega el contenido' do
+      stub_agregar_a_lista(
+        status: 201,
+        body: { resultado: 'contenido_agregado', mensaje: mensaje }
+      )
+
+      expect(agregar_a_lista).to eq(estado: :contenido_agregado, mensaje: mensaje)
+    end
+
+    it 'levanta ErrorRespuestaApi si la API responde con un error inesperado' do
+      stub_agregar_a_lista(status: 500, body: {})
+
+      expect { agregar_a_lista }.to raise_error(ErrorRespuestaApi, /HTTP 500/)
+    end
+  end
 end
