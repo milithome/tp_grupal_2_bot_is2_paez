@@ -29,7 +29,7 @@ describe RecomendacionesPorGusto do
     expect { described_class.new('Matrix', 'Interstellar', '') }.to raise_error(RecomendacionInvalida)
   end
 
-  it 'No se puede crear con mas novedosa vacia' do
+  it 'No se puede crear con mas novedosa nil' do
     expect { described_class.new('Matrix', 'Interstellar', nil) }.to raise_error(RecomendacionInvalida)
   end
 end
