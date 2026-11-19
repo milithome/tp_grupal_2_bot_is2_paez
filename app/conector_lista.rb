@@ -25,6 +25,20 @@ class ConectorLista
     raise ErrorConexionApi, e.message
   end
 
+  def obtener_contenidos(chat_id:)
+    response = @connection.get("lista/#{chat_id}")
+
+    raise ErrorRespuestaApi, "La API respondió con HTTP #{response.status}" unless response.success?
+
+    cuerpo = JSON.parse(response.body)
+    validar_contenidos(cuerpo)
+    cuerpo['contenidos']
+  rescue Faraday::Error => e
+    raise ErrorConexionApi, e.message
+  rescue JSON::ParserError
+    raise ErrorRespuestaApi, 'La API devolvió una respuesta JSON inválida'
+  end
+
   private
 
   def procesar_respuesta(response)
@@ -50,5 +64,11 @@ class ConectorLista
 
   def contenido_inexistente?(response, cuerpo)
     response.status == 404 && cuerpo['error'] == ERROR_CONTENIDO_NO_EXISTE
+  end
+
+  def validar_contenidos(cuerpo)
+    return if cuerpo.is_a?(Hash) && cuerpo['contenidos'].is_a?(Array)
+
+    raise ErrorRespuestaApi, 'La API devolvió una respuesta de lista inválida'
   end
 end

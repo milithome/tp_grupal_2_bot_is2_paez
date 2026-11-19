@@ -10,15 +10,14 @@ require "#{File.dirname(__FILE__)}/menu"
 require "#{File.dirname(__FILE__)}/bienvenida"
 require "#{File.dirname(__FILE__)}/recomendaciones"
 require "#{File.dirname(__FILE__)}/lista"
+require "#{File.dirname(__FILE__)}/mi_lista"
 
 MENSAJE_ERROR_API = 'No pude comunicarme con el servicio. Intentá nuevamente en unos instantes.'.freeze
 
 class Routes
   include Routing
 
-  on_message '/start' do |bot, message|
-    Routes.procesar_inicio(bot, message)
-  end
+  on_message('/start') { |bot, message| Routes.procesar_inicio(bot, message) }
 
   on_callback_data_pattern(/\Ainiciar_registro\z/) do |bot, message|
     bot.api.answer_callback_query(callback_query_id: message.id)
@@ -71,7 +70,13 @@ class Routes
 
   on_callback_data_pattern(/\Amenu_(mi_lista)\z/) do |bot, message|
     bot.api.answer_callback_query(callback_query_id: message.id)
-    bot.api.send_message(chat_id: message.message.chat.id, text: 'Esta funcionalidad todavía no está disponible.')
+    MiLista.procesar(bot, message)
+  rescue ErrorConexionApi, ErrorRespuestaApi
+    bot.api.send_message(chat_id: message.message.chat.id, text: MENSAJE_ERROR_API)
+  end
+
+  on_callback_data_pattern(/\Ami_lista_sin_accion:\d+\z/) do |bot, message|
+    bot.api.answer_callback_query(callback_query_id: message.id)
   end
 
   on_callback_data_pattern(/\Amenu_(recomendaciones)\z/) do |bot, message|
@@ -89,9 +94,7 @@ class Routes
     Recomendaciones.abrir_opciones(bot, message)
   end
 
-  default do |bot, message|
-    procesar_inicio(bot, message)
-  end
+  default { |bot, message| procesar_inicio(bot, message) }
 
   def self.procesar_inicio(bot, message)
     sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))

@@ -91,6 +91,10 @@ class ConectorApi # rubocop:disable Metrics/ClassLength
     raise ErrorConexionApi, e.message
   end
 
+  def obtener_contenidos(chat_id:)
+    @lista.obtener_contenidos(chat_id: chat_id)
+  end
+
   private
 
   def validar_estado_registro(estado)
