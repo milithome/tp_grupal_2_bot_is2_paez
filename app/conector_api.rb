@@ -82,6 +82,10 @@ class ConectorApi # rubocop:disable Metrics/ClassLength
     @lista.agregar_a_lista(chat_id: chat_id, id_contenido: id_contenido)
   end
 
+  def eliminar_de_lista(chat_id:, id_contenido:)
+    @lista.eliminar_de_lista(chat_id: chat_id, id_contenido: id_contenido)
+  end
+
   def obtener_recomendaciones(contenido:, chat_id:)
     response = @connection.get("recomendaciones/#{contenido}", chat_id: chat_id)
     raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}" unless response.success?

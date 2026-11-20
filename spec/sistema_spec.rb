@@ -193,4 +193,15 @@ describe Sistema do
       expect(agregar).to eq(estado: :contenido_agregado, mensaje: mensaje)
     end
   end
+
+  describe '#eliminar_de_lista' do
+    it 'delega la eliminación en ConectorApi' do
+      allow(conector_api).to receive(:eliminar_de_lista)
+        .with(chat_id: chat_id, id_contenido: 'P001')
+        .and_return(estado: :contenido_eliminado, mensaje: 'Eliminado')
+
+      expect(sistema.eliminar_de_lista(chat_id: chat_id, id_contenido: 'P001'))
+        .to eq(estado: :contenido_eliminado, mensaje: 'Eliminado')
+    end
+  end
 end

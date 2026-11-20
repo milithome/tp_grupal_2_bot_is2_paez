@@ -427,4 +427,70 @@ describe ConectorApi do
       expect { agregar_a_lista }.to raise_error(ErrorConexionApi, /boom/)
     end
   end
+
+  describe '#eliminar_de_lista' do
+    let(:mensaje) { 'La película Volver al futuro se eliminó correctamente de tu lista.' }
+    let(:mensaje_no_en_lista) { 'El contenido no se encuentra en la lista.' }
+
+    def chat_id
+      141_733_544
+    end
+
+    def id_contenido
+      'P001'
+    end
+
+    def stub_eliminar(status:, body:)
+      stub_request(:delete, "#{api_url}/lista/#{chat_id}/#{id_contenido}")
+        .to_return(status: status, body: body.to_json)
+    end
+
+    def eliminar
+      conector.eliminar_de_lista(chat_id: chat_id, id_contenido: id_contenido)
+    end
+
+    it 'devuelve el estado y el mensaje cuando la API elimina el contenido' do
+      stub_eliminar(
+        status: 200,
+        body: { resultado: 'contenido_eliminado', mensaje: mensaje }
+      )
+
+      expect(eliminar).to eq(estado: :contenido_eliminado, mensaje: mensaje)
+    end
+
+    it 'devuelve el estado y el mensaje cuando el contenido no está en la lista' do
+      stub_eliminar(
+        status: 404,
+        body: { resultado: 'contenido_no_en_lista', mensaje: mensaje_no_en_lista }
+      )
+
+      expect(eliminar).to eq(estado: :contenido_no_en_lista, mensaje: mensaje_no_en_lista)
+    end
+
+    it 'levanta ErrorRespuestaApi si la API responde con un error inesperado' do
+      stub_eliminar(status: 500, body: {})
+
+      expect { eliminar }.to raise_error(ErrorRespuestaApi, /HTTP 500/)
+    end
+
+    it 'levanta ErrorRespuestaApi si la respuesta no trae mensaje' do
+      stub_eliminar(status: 200, body: { resultado: 'contenido_eliminado' })
+
+      expect { eliminar }.to raise_error(ErrorRespuestaApi, /lista inválida/)
+    end
+
+    it 'levanta ErrorRespuestaApi si el JSON es inválido' do
+      stub_request(:delete, "#{api_url}/lista/#{chat_id}/#{id_contenido}")
+        .to_return(status: 200, body: 'esto no es json')
+
+      expect { eliminar }.to raise_error(ErrorRespuestaApi, /JSON inválida/)
+    end
+
+    it 'levanta ErrorConexionApi si falla la conexión' do
+      stub_request(:delete, "#{api_url}/lista/#{chat_id}/#{id_contenido}")
+        .to_raise(Faraday::ConnectionFailed.new('boom'))
+
+      expect { eliminar }.to raise_error(ErrorConexionApi, /boom/)
+    end
+  end
 end

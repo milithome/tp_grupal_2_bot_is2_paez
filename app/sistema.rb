@@ -48,6 +48,13 @@ class Sistema
     )
   end
 
+  def eliminar_de_lista(chat_id:, id_contenido:)
+    @conector_api.eliminar_de_lista(
+      chat_id: chat_id,
+      id_contenido: id_contenido
+    )
+  end
+
   def obtener_contenidos(chat_id:)
     @conector_api.obtener_contenidos(chat_id: chat_id)
   end

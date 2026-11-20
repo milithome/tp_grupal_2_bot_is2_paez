@@ -3,7 +3,9 @@ require 'json'
 class ConectorLista
   RESULTADOS = {
     'contenido_agregado' => :contenido_agregado,
-    'contenido_ya_en_lista' => :contenido_ya_en_lista
+    'contenido_ya_en_lista' => :contenido_ya_en_lista,
+    'contenido_eliminado' => :contenido_eliminado,
+    'contenido_no_en_lista' => :contenido_no_en_lista
   }.freeze
 
   ERROR_CONTENIDO_NO_EXISTE = 'contenido_no_existe'.freeze
@@ -21,6 +23,14 @@ class ConectorLista
     end
 
     procesar_respuesta(response)
+  rescue Faraday::Error => e
+    raise ErrorConexionApi, e.message
+  end
+
+  def eliminar_de_lista(chat_id:, id_contenido:)
+    response = @connection.delete("lista/#{chat_id}/#{id_contenido}")
+
+    procesar_eliminacion(response)
   rescue Faraday::Error => e
     raise ErrorConexionApi, e.message
   end
@@ -49,6 +59,18 @@ class ConectorLista
     raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}" unless response.success?
 
     resultado(cuerpo, 'contenido_agregado')
+  rescue JSON::ParserError
+    raise ErrorRespuestaApi, 'La API devolvió una respuesta JSON inválida'
+  end
+
+  def procesar_eliminacion(response)
+    cuerpo = JSON.parse(response.body)
+
+    return resultado(cuerpo, 'contenido_no_en_lista') if response.status == 404
+
+    raise ErrorRespuestaApi, "La API respondio con HTTP #{response.status}" unless response.success?
+
+    resultado(cuerpo, 'contenido_eliminado')
   rescue JSON::ParserError
     raise ErrorRespuestaApi, 'La API devolvió una respuesta JSON inválida'
   end
