@@ -493,9 +493,15 @@ describe 'BotClient' do
 
   let(:contenidos_mi_lista) do
     [
-      { 'tipo' => 'pelicula', 'titulo' => 'Volver al futuro' },
-      { 'tipo' => 'serie', 'titulo' => 'Breaking Bad', 'temporada' => '1', 'capitulo' => '1' },
-      { 'tipo' => 'miniserie', 'titulo' => 'Chernobyl', 'capitulo' => '1' }
+      { 'tipo' => 'pelicula', 'titulo' => 'Volver al futuro', 'id_contenido' => 'P1' },
+      {
+        'tipo' => 'serie',
+        'titulo' => 'Breaking Bad',
+        'temporada' => '1',
+        'capitulo' => '1',
+        'id_contenido' => 'S1'
+      },
+      { 'tipo' => 'miniserie', 'titulo' => 'Chernobyl', 'capitulo' => '1', 'id_contenido' => 'M1' }
     ]
   end
 
@@ -968,7 +974,7 @@ describe 'BotClient' do
   end
 
   it 'responde al callback de un contenido sin realizar acciones' do
-    when_i_send_keyboard_updates(token, MiLista::TEXTO_MENU, 'mi_lista_sin_accion:0')
+    when_i_send_keyboard_updates(token, MiLista::TEXTO_MENU, 'mi_lista_sin_accion:P1')
     app.run_once
     expect(WebMock).to have_requested(:post, %r{/answerCallbackQuery}).once
   end

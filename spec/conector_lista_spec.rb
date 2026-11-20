@@ -11,9 +11,9 @@ describe ConectorLista do
   describe '#obtener_contenidos' do
     let(:contenidos) do
       [
-        { tipo: 'pelicula', titulo: 'Volver al futuro' },
-        { tipo: 'serie', titulo: 'Breaking Bad', temporada: 1, capitulo: 1 },
-        { tipo: 'miniserie', titulo: 'Chernobyl', capitulo: 1 }
+        { tipo: 'pelicula', titulo: 'Volver al futuro', id_contenido: 'P1' },
+        { tipo: 'serie', titulo: 'Breaking Bad', temporada: 1, capitulo: 1, id_contenido: 'S1' },
+        { tipo: 'miniserie', titulo: 'Chernobyl', capitulo: 1, id_contenido: 'M1' }
       ]
     end
 
@@ -72,6 +72,20 @@ describe ConectorLista do
 
       expect { conector.obtener_contenidos(chat_id: chat_id) }
         .to raise_error(ErrorConexionApi, /boom/)
+    end
+
+    it 'levanta ErrorRespuestaApi si un contenido no tiene id_contenido' do
+      stub_lista(body: { contenidos: [{ tipo: 'pelicula', titulo: 'Volver al futuro' }] })
+
+      expect { conector.obtener_contenidos(chat_id: chat_id) }
+        .to raise_error(ErrorRespuestaApi, /lista inválida/)
+    end
+
+    it 'levanta ErrorRespuestaApi si un contenido tiene id_contenido vacío' do
+      stub_lista(body: { contenidos: [{ tipo: 'pelicula', titulo: 'Volver al futuro', id_contenido: ' ' }] })
+
+      expect { conector.obtener_contenidos(chat_id: chat_id) }
+        .to raise_error(ErrorRespuestaApi, /lista inválida/)
     end
   end
 end

@@ -5,9 +5,15 @@ describe MiLista do
   describe '.teclado' do
     let(:contenidos) do
       [
-        { 'tipo' => 'pelicula', 'titulo' => 'Volver al futuro' },
-        { 'tipo' => 'serie', 'titulo' => 'Breaking Bad', 'temporada' => '1', 'capitulo' => '1' },
-        { 'tipo' => 'miniserie', 'titulo' => 'Chernobyl', 'capitulo' => '1' }
+        { 'tipo' => 'pelicula', 'titulo' => 'Volver al futuro', 'id_contenido' => 'P1' },
+        {
+          'tipo' => 'serie',
+          'titulo' => 'Breaking Bad',
+          'temporada' => '1',
+          'capitulo' => '1',
+          'id_contenido' => 'S1'
+        },
+        { 'tipo' => 'miniserie', 'titulo' => 'Chernobyl', 'capitulo' => '1', 'id_contenido' => 'M1' }
       ]
     end
 
@@ -29,7 +35,7 @@ describe MiLista do
 
     it 'asigna un callback sin acción diferente a cada botón' do
       expect(botones.map(&:callback_data)).to eq(
-        ['mi_lista_sin_accion:0', 'mi_lista_sin_accion:1', 'mi_lista_sin_accion:2']
+        ['mi_lista_sin_accion:P1', 'mi_lista_sin_accion:S1', 'mi_lista_sin_accion:M1']
       )
     end
 
@@ -58,7 +64,7 @@ describe MiLista do
 
     it 'muestra el menú cuando hay contenidos' do
       allow(sistema).to receive(:obtener_contenidos).and_return(
-        [{ 'tipo' => 'pelicula', 'titulo' => 'Volver al futuro' }]
+        [{ 'tipo' => 'pelicula', 'titulo' => 'Volver al futuro', 'id_contenido' => 'P1' }]
       )
       expect_mensaje(described_class::TEXTO_MENU)
       described_class.procesar(bot, message)

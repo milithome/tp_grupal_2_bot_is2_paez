@@ -67,8 +67,17 @@ class ConectorLista
   end
 
   def validar_contenidos(cuerpo)
-    return if cuerpo.is_a?(Hash) && cuerpo['contenidos'].is_a?(Array)
+    contenidos = cuerpo['contenidos'] if cuerpo.is_a?(Hash)
+    return if contenidos.is_a?(Array) && contenidos.all? { |c| contenido_valido?(c) }
 
     raise ErrorRespuestaApi, 'La API devolvió una respuesta de lista inválida'
+  end
+
+  def contenido_valido?(contenido)
+    contenido.is_a?(Hash) && texto_presente?(contenido['id_contenido'])
+  end
+
+  def texto_presente?(valor)
+    valor.is_a?(String) && !valor.strip.empty?
   end
 end

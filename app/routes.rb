@@ -75,7 +75,7 @@ class Routes
     bot.api.send_message(chat_id: message.message.chat.id, text: MENSAJE_ERROR_API)
   end
 
-  on_callback_data_pattern(/\Ami_lista_sin_accion:\d+\z/) do |bot, message|
+  on_callback_data_pattern(/\Ami_lista_sin_accion:[PMS]\d+\z/) do |bot, message|
     bot.api.answer_callback_query(callback_query_id: message.id)
   end
 

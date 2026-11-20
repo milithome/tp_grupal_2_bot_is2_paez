@@ -25,10 +25,10 @@ class MiLista
   end
 
   def self.teclado(contenidos)
-    botones = contenidos.each_with_index.map do |contenido, indice|
+    botones = contenidos.map do |contenido|
       Telegram::Bot::Types::InlineKeyboardButton.new(
         text: texto_contenido(contenido),
-        callback_data: "mi_lista_sin_accion:#{indice}"
+        callback_data: "mi_lista_sin_accion:#{contenido.fetch('id_contenido')}"
       )
     end
 
