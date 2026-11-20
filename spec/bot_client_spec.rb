@@ -610,7 +610,10 @@ describe 'BotClient' do
       .to_return(status: 500, body: '')
   end
 
-  def stub_agregar_a_lista_exitoso(id_contenido = 'S101')
+  def stub_agregar_a_lista_exitoso(
+    id_contenido = 'S101',
+    mensaje: 'El capítulo 1 de la temporada 1 de la serie House of the Dragon se agregó correctamente a tu lista.'
+  )
     stub_request(:post, "#{api_url}/lista")
       .with(
         body: { chat_id: chat_id, id_contenido: id_contenido }.to_json,
@@ -618,10 +621,7 @@ describe 'BotClient' do
       )
       .to_return(
         status: 201,
-        body: {
-          resultado: 'contenido_agregado',
-          mensaje: 'El capítulo 1 de la temporada 1 de la serie House of the Dragon se agregó correctamente a tu lista.'
-        }.to_json
+        body: { resultado: 'contenido_agregado', mensaje: mensaje }.to_json
       )
   end
 
@@ -821,13 +821,13 @@ describe 'BotClient' do
     expect(a_request(:post, "https://api.telegram.org/bot#{token}/answerCallbackQuery")).to have_been_requested.once
   end
 
-  it 'agrega la novedad a la lista sin enviar mensaje' do
-    stub = stub_agregar_a_lista_exitoso
+  it 'agrega la novedad a la lista y lo confirma' do
+    stub_agregar_a_lista_exitoso
+    mensaje = then_i_get_text(token, 'El capítulo 1 de la temporada 1 de la serie House of the Dragon se agregó correctamente a tu lista.')
     when_i_press_agregar_a_lista(token, 'S101')
     app.run_once
 
-    expect(stub).to have_been_requested.once
-    expect(a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")).not_to have_been_made
+    expect(mensaje).to have_been_requested.once
   end
 
   it 'avisa cuando el contenido ya estaba en la lista' do
@@ -908,18 +908,9 @@ describe 'BotClient' do
     expect(respuesta).to have_been_requested.once
   end
 
-  it 'agrega una recomendación a la lista sin enviar mensaje' do
-    stub = stub_agregar_a_lista_exitoso('P002')
-    when_i_press_agregar_a_lista(token, 'P002')
-    app.run_once
-
-    expect(stub).to have_been_requested.once
-    expect(a_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")).not_to have_been_made
-  end
-
-  it 'avisa cuando la recomendación ya estaba en la lista' do
-    stub_agregar_a_lista_duplicado('P002')
-    mensaje = then_i_get_text(token, 'El contenido ya se encuentra en la lista.')
+  it 'agrega una recomendación a la lista y lo confirma' do
+    stub_agregar_a_lista_exitoso('P002', mensaje: 'La película Matrix se agregó correctamente a tu lista.')
+    mensaje = then_i_get_text(token, 'La película Matrix se agregó correctamente a tu lista.')
     when_i_press_agregar_a_lista(token, 'P002')
     app.run_once
 

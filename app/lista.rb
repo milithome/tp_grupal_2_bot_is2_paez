@@ -29,7 +29,7 @@ class Lista
 
   def self.confirmar(bot, message, resultado)
     case resultado[:estado]
-    when :contenido_ya_en_lista
+    when :contenido_agregado, :contenido_ya_en_lista
       bot.api.send_message(
         chat_id: message.message.chat.id,
         text: resultado[:mensaje]

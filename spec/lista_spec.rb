@@ -37,10 +37,11 @@ describe Lista do
   end
 
   describe '.procesar' do
-    it 'responde el callback y agrega el contenido sin enviar mensaje' do
+    it 'informa que el contenido se agregó a la lista' do
       stub_agregar(estado: :contenido_agregado, mensaje: 'La película Matrix se agregó correctamente a tu lista.')
-      expect(api).to receive(:answer_callback_query).with(callback_query_id: '608740940475689651')
-      expect(api).not_to receive(:send_message)
+
+      expect(api).to receive(:send_message)
+        .with(chat_id: 141_733_544, text: 'La película Matrix se agregó correctamente a tu lista.')
 
       described_class.procesar(bot, callback('lista:agregar:P001'))
     end
