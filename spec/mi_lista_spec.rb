@@ -33,14 +33,55 @@ describe MiLista do
                                         ])
     end
 
-    it 'asigna un callback sin acción diferente a cada botón' do
+    it 'identifica cada botón por el id de contenido' do
       expect(botones.map(&:callback_data)).to eq(
-        ['mi_lista_sin_accion:P1', 'mi_lista_sin_accion:S1', 'mi_lista_sin_accion:M1']
+        ['mi_lista:contenido:P1', 'mi_lista:contenido:S1', 'mi_lista:contenido:M1']
       )
     end
 
     it 'devuelve un teclado vacío cuando no hay contenidos' do
       expect(described_class.teclado([]).inline_keyboard).to be_empty
+    end
+  end
+
+  describe '.teclado_opciones' do
+    let(:boton) { described_class.teclado_opciones('P1').inline_keyboard.flatten.first }
+
+    it 'arma un botón para eliminar el contenido' do
+      expect([boton.text, boton.callback_data])
+        .to eq(['Eliminar de mi lista', 'mi_lista:eliminar:P1'])
+    end
+  end
+
+  describe '.abrir_opciones' do
+    let(:api) { double }
+    let(:bot) { double(api: api) }
+
+    it 'envía el título del contenido y sus opciones' do
+      expect(api).to receive(:send_message)
+        .with(chat_id: 123, text: 'Volver al futuro', reply_markup: described_class.teclado_opciones('P1'))
+
+      described_class.abrir_opciones(bot, mensaje_con_contenido('P1'))
+    end
+
+    it 'usa un texto por defecto si no encuentra el botón' do
+      expect(api).to receive(:send_message)
+        .with(chat_id: 123, text: described_class::TEXTO_OPCIONES, reply_markup: described_class.teclado_opciones('P1'))
+
+      described_class.abrir_opciones(bot, mensaje_con_contenido('P1', sin_teclado: true))
+    end
+
+    def mensaje_con_contenido(id, sin_teclado: false)
+      teclado = sin_teclado ? nil : described_class.teclado([contenido(id)])
+
+      double(
+        data: "mi_lista:contenido:#{id}",
+        message: double(chat: double(id: 123), reply_markup: teclado)
+      )
+    end
+
+    def contenido(id)
+      { 'tipo' => 'pelicula', 'titulo' => 'Volver al futuro', 'id_contenido' => id }
     end
   end
 

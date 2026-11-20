@@ -965,6 +965,44 @@ describe 'BotClient' do
       .to_return(status: 200, body: { ok: true }.to_json)
   end
 
+  def stub_opciones_mi_lista(id_contenido, texto)
+    stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+      .with(body: {
+              'chat_id' => chat_id.to_s,
+              'text' => texto,
+              'reply_markup' => MiLista.teclado_opciones(id_contenido).to_json
+            })
+      .to_return(status: 200, body: { ok: true }.to_json)
+  end
+
+  def when_i_press_contenido_de_mi_lista(id_contenido)
+    query_id = '608740940475689651'
+    body = {
+      "ok": true, "result": [{
+        "update_id": 866_033_907,
+        "callback_query": {
+          "id": query_id,
+          "from": { "id": 141_733_544, "is_bot": false, "first_name": 'Emilio', "last_name": 'Gutter', "username": 'egutter', "language_code": 'en' },
+          "message": {
+            "message_id": 626,
+            "from": { "id": 715_612_264, "is_bot": true, "first_name": 'fiuba-memo2-prueba', "username": 'fiuba_memo2_bot' },
+            "chat": { "id": 141_733_544, "first_name": 'Emilio', "last_name": 'Gutter', "username": 'egutter', "type": 'private' },
+            "date": 1_595_282_006,
+            "text": MiLista::TEXTO_MENU,
+            "reply_markup": MiLista.teclado(contenidos_mi_lista).to_compact_hash
+          },
+          "chat_instance": '2671782303129352872',
+          "data": "mi_lista:contenido:#{id_contenido}"
+        }
+      }]
+    }
+
+    stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
+      .to_return(body: body.to_json, status: 200, headers: { 'Content-Length' => 3 })
+
+    then_i_answer_callback_query(token, query_id)
+  end
+
   it 'muestra los contenidos de Mi Lista' do
     stub_lista(chat_id, contenidos_mi_lista)
     mensaje = stub_mensaje_mi_lista(token, contenidos_mi_lista)
@@ -973,9 +1011,11 @@ describe 'BotClient' do
     expect(mensaje).to have_been_requested
   end
 
-  it 'responde al callback de un contenido sin realizar acciones' do
-    when_i_send_keyboard_updates(token, MiLista::TEXTO_MENU, 'mi_lista_sin_accion:P1')
+  it 'abre las opciones de un contenido de Mi Lista' do
+    mensaje = stub_opciones_mi_lista('P1', 'Volver al futuro')
+    when_i_press_contenido_de_mi_lista('P1')
     app.run_once
-    expect(WebMock).to have_requested(:post, %r{/answerCallbackQuery}).once
+
+    expect(mensaje).to have_been_requested.once
   end
 end

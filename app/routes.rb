@@ -14,7 +14,7 @@ require "#{File.dirname(__FILE__)}/mi_lista"
 
 MENSAJE_ERROR_API = 'No pude comunicarme con el servicio. Intentá nuevamente en unos instantes.'.freeze
 
-class Routes
+class Routes # rubocop:disable Metrics/ClassLength
   include Routing
 
   on_message('/start') { |bot, message| Routes.procesar_inicio(bot, message) }
@@ -75,8 +75,9 @@ class Routes
     bot.api.send_message(chat_id: message.message.chat.id, text: MENSAJE_ERROR_API)
   end
 
-  on_callback_data_pattern(/\Ami_lista_sin_accion:[PMS]\d+\z/) do |bot, message|
+  on_callback_data_pattern(/\Ami_lista:contenido:[PMS]\d+\z/) do |bot, message|
     bot.api.answer_callback_query(callback_query_id: message.id)
+    MiLista.abrir_opciones(bot, message)
   end
 
   on_callback_data_pattern(/\Amenu_(recomendaciones)\z/) do |bot, message|

@@ -5,6 +5,10 @@ require_relative './conector_api'
 class MiLista
   TEXTO_MENU = 'Estos son los títulos que guardaste anteriormente.'.freeze
   MENSAJE_LISTA_VACIA = 'No guardaste ningún contenido todavía.'.freeze
+  TEXTO_OPCIONES = 'Opciones'.freeze
+  TEXTO_BOTON_ELIMINAR = 'Eliminar de mi lista'.freeze
+  PREFIJO_CONTENIDO = 'mi_lista:contenido:'.freeze
+  PREFIJO_ELIMINAR = 'mi_lista:eliminar:'.freeze
 
   def self.procesar(bot, message)
     sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
@@ -28,13 +32,41 @@ class MiLista
     botones = contenidos.map do |contenido|
       Telegram::Bot::Types::InlineKeyboardButton.new(
         text: texto_contenido(contenido),
-        callback_data: "mi_lista_sin_accion:#{contenido.fetch('id_contenido')}"
+        callback_data: "#{PREFIJO_CONTENIDO}#{contenido.fetch('id_contenido')}"
       )
     end
 
     Telegram::Bot::Types::InlineKeyboardMarkup.new(
       inline_keyboard: botones.map { |boton| [boton] }
     )
+  end
+
+  def self.teclado_opciones(id_contenido)
+    boton = Telegram::Bot::Types::InlineKeyboardButton.new(
+      text: TEXTO_BOTON_ELIMINAR,
+      callback_data: "#{PREFIJO_ELIMINAR}#{id_contenido}"
+    )
+
+    Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: [[boton]])
+  end
+
+  def self.abrir_opciones(bot, message)
+    id_contenido = message.data.delete_prefix(PREFIJO_CONTENIDO)
+
+    bot.api.send_message(
+      chat_id: message.message.chat.id,
+      text: etiqueta(message),
+      reply_markup: teclado_opciones(id_contenido)
+    )
+  end
+
+  def self.etiqueta(message)
+    boton = botones(message).find { |b| b.callback_data == message.data }
+    boton&.text || TEXTO_OPCIONES
+  end
+
+  def self.botones(message)
+    message.message.reply_markup&.inline_keyboard&.flatten || []
   end
 
   def self.texto_contenido(contenido)
