@@ -85,6 +85,50 @@ describe MiLista do
     end
   end
 
+  describe '.eliminar' do
+    let(:api) { double }
+    let(:bot) { double(api: api) }
+    let(:sistema) { instance_double(Sistema) }
+
+    before(:each) do
+      allow(described_class).to receive(:sistema).and_return(sistema)
+    end
+
+    it 'elimina el contenido y muestra el mensaje de la API' do
+      allow(sistema).to receive(:eliminar_de_lista)
+        .with(chat_id: 123, id_contenido: 'P1')
+        .and_return(estado: :contenido_eliminado, mensaje: 'Se eliminó')
+
+      expect(api).to receive(:send_message).with(chat_id: 123, text: 'Se eliminó')
+
+      described_class.eliminar(bot, mensaje_eliminar('P1'))
+    end
+
+    it 'muestra el mensaje cuando el contenido ya no está en la lista' do
+      allow(sistema).to receive(:eliminar_de_lista)
+        .and_return(estado: :contenido_no_en_lista, mensaje: 'No está en la lista')
+
+      expect(api).to receive(:send_message).with(chat_id: 123, text: 'No está en la lista')
+
+      described_class.eliminar(bot, mensaje_eliminar('P1'))
+    end
+
+    it 'muestra un mensaje de error si falla la API' do
+      allow(sistema).to receive(:eliminar_de_lista).and_raise(ErrorConexionApi.new('boom'))
+
+      expect(api).to receive(:send_message).with(chat_id: 123, text: described_class::MENSAJE_ERROR)
+
+      described_class.eliminar(bot, mensaje_eliminar('P1'))
+    end
+
+    def mensaje_eliminar(id)
+      double(
+        data: "mi_lista:eliminar:#{id}",
+        message: double(chat: double(id: 123))
+      )
+    end
+  end
+
   describe '.procesar' do
     let(:message) { double(message: double(chat: double(id: 123))) }
     let(:api) { double }

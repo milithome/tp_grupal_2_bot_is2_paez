@@ -80,6 +80,11 @@ class Routes # rubocop:disable Metrics/ClassLength
     MiLista.abrir_opciones(bot, message)
   end
 
+  on_callback_data_pattern(/\Ami_lista:eliminar:[PMS]\d+\z/) do |bot, message|
+    bot.api.answer_callback_query(callback_query_id: message.id)
+    MiLista.eliminar(bot, message)
+  end
+
   on_callback_data_pattern(/\Amenu_(recomendaciones)\z/) do |bot, message|
     bot.api.answer_callback_query(callback_query_id: message.id)
     Recomendaciones.mostrar_menu(bot, message)

@@ -9,9 +9,9 @@ class MiLista
   TEXTO_BOTON_ELIMINAR = 'Eliminar de mi lista'.freeze
   PREFIJO_CONTENIDO = 'mi_lista:contenido:'.freeze
   PREFIJO_ELIMINAR = 'mi_lista:eliminar:'.freeze
+  MENSAJE_ERROR = 'No se pudo eliminar el contenido de tu lista. Intentá nuevamente.'.freeze
 
   def self.procesar(bot, message)
-    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
     chat_id = message.message.chat.id
     contenidos = sistema.obtener_contenidos(chat_id: chat_id)
 
@@ -60,6 +60,21 @@ class MiLista
     )
   end
 
+  def self.eliminar(bot, message)
+    resultado = sistema.eliminar_de_lista(
+      chat_id: message.message.chat.id,
+      id_contenido: message.data.delete_prefix(PREFIJO_ELIMINAR)
+    )
+
+    enviar_mensaje(bot, message, resultado[:mensaje])
+  rescue ErrorConexionApi, ErrorRespuestaApi
+    enviar_mensaje(bot, message, MENSAJE_ERROR)
+  end
+
+  def self.enviar_mensaje(bot, message, texto)
+    bot.api.send_message(chat_id: message.message.chat.id, text: texto)
+  end
+
   def self.etiqueta(message)
     boton = botones(message).find { |b| b.callback_data == message.data }
     boton&.text || TEXTO_OPCIONES
@@ -78,5 +93,9 @@ class MiLista
     when 'miniserie'
       "#{contenido['titulo']} (C#{contenido['capitulo']})"
     end
+  end
+
+  def self.sistema
+    Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
   end
 end

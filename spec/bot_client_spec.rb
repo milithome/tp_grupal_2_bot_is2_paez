@@ -527,6 +527,14 @@ describe 'BotClient' do
     "Últimos capítulos agregados:\n(C: capítulo)"
   end
 
+  def mensaje_eliminado
+    'La película Volver al futuro se eliminó correctamente de tu lista.'
+  end
+
+  def mensaje_no_en_lista
+    'El contenido no se encuentra en la lista.'
+  end
+
   def ejecutar_paso(texto, respuesta_esperada, estado:)
     stub_estado_registro(estado)
     yield if block_given?
@@ -1011,11 +1019,43 @@ describe 'BotClient' do
     expect(mensaje).to have_been_requested
   end
 
+  it 'elimina un contenido de Mi Lista' do
+    stub_eliminar_de_lista('P1', 200, 'contenido_eliminado', mensaje_eliminado)
+    mensaje = then_i_get_text(token, mensaje_eliminado)
+    when_i_send_keyboard_updates(token, MiLista::TEXTO_MENU, 'mi_lista:eliminar:P1')
+    app.run_once
+
+    expect(mensaje).to have_been_requested.once
+  end
+
+  it 'avisa cuando el contenido ya no está en Mi Lista' do
+    stub_eliminar_de_lista('P1', 404, 'contenido_no_en_lista', mensaje_no_en_lista)
+    mensaje = then_i_get_text(token, mensaje_no_en_lista)
+    when_i_send_keyboard_updates(token, MiLista::TEXTO_MENU, 'mi_lista:eliminar:P1')
+    app.run_once
+
+    expect(mensaje).to have_been_requested.once
+  end
+
+  it 'muestra un mensaje de error si no se puede eliminar' do
+    stub_request(:delete, "#{api_url}/lista/#{chat_id}/P1").to_return(status: 500, body: '{}')
+    mensaje = then_i_get_text(token, MiLista::MENSAJE_ERROR)
+    when_i_send_keyboard_updates(token, MiLista::TEXTO_MENU, 'mi_lista:eliminar:P1')
+    app.run_once
+
+    expect(mensaje).to have_been_requested.once
+  end
+
   it 'abre las opciones de un contenido de Mi Lista' do
     mensaje = stub_opciones_mi_lista('P1', 'Volver al futuro')
     when_i_press_contenido_de_mi_lista('P1')
     app.run_once
 
     expect(mensaje).to have_been_requested.once
+  end
+
+  def stub_eliminar_de_lista(id_contenido, status, resultado, mensaje)
+    stub_request(:delete, "#{api_url}/lista/#{chat_id}/#{id_contenido}")
+      .to_return(status: status, body: { resultado: resultado, mensaje: mensaje }.to_json)
   end
 end
