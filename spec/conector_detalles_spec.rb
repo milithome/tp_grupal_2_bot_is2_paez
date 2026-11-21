@@ -26,4 +26,13 @@ describe ConectorDetalles do
   it 'obtiene los detalles de un contenido' do
     expect(conector.obtener_detalles(id_contenido: id_contenido)).to eq(detalles_esperados)
   end
+
+  it 'levanta ErrorRespuestaApi cuando la API responde con error' do
+    stub_request(:get, "#{api_url}/contenidos/#{id_contenido}/detalles")
+      .to_return(status: 404, body: { error: 'contenido_no_existe' }.to_json)
+
+    expect do
+      conector.obtener_detalles(id_contenido: id_contenido)
+    end.to raise_error(ErrorRespuestaApi, /404/)
+  end
 end
