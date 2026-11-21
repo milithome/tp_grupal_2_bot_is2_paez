@@ -691,6 +691,12 @@ describe 'BotClient' do
       )
   end
 
+  def stub_request_con_token_invalido
+    stub_request(:get, "#{api_url}/usuarios/#{chat_id}/registrado")
+      .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
+      .to_return(status: 401, body: { mensaje: 'Token invalido' }.to_json)
+  end
+
   it 'should get a /version message and respond with current version' do
     token = 'fake_token'
 
@@ -1051,6 +1057,18 @@ describe 'BotClient' do
     when_i_send_keyboard_updates(token, 'Detalles', 'detalles:P001')
 
     assert_respuesta_valida(mensaje)
+  end
+
+  it 'muestra un error genérico cuando la API responde 401' do # rubocop:disable RSpec/ExampleLength
+    skip('Pending')
+    stub_request_con_token_invalido
+
+    when_i_send_text(token, '/start')
+    mensaje_error = then_i_get_text(token, 'Error al conectar con servidor.')
+
+    app.run_once
+
+    expect(mensaje_error).to have_been_requested.once
   end
 
   def detalles_de_prueba

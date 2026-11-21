@@ -4,6 +4,7 @@ require 'debug'
 require "#{File.dirname(__FILE__)}/conector_calificaciones"
 require "#{File.dirname(__FILE__)}/conector_lista"
 require "#{File.dirname(__FILE__)}/conector_detalles"
+require "#{File.dirname(__FILE__)}/middleware_autenticacion_api"
 
 class ConectorApi # rubocop:disable Metrics/ClassLength
   ESTADOS_REGISTRO = %w[
@@ -29,6 +30,7 @@ class ConectorApi # rubocop:disable Metrics/ClassLength
     @connection = Faraday.new(url: api_url) do |faraday|
       faraday.headers['Content-Type'] = 'application/json'
       faraday.headers['Accept'] = 'application/json'
+      faraday.use MiddlewareAutenticacionApi
     end
 
     @calificaciones = ConectorCalificaciones.new(@connection)
@@ -162,3 +164,4 @@ end
 
 class ErrorConexionApi < StandardError; end
 class ErrorRespuestaApi < StandardError; end
+class ErrorAutorizacionApi < StandardError; end

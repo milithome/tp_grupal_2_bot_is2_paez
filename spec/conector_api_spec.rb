@@ -242,6 +242,21 @@ describe ConectorApi do
     end
   end
 
+  describe 'respuestas 401' do
+    def stub_no_autorizado
+      stub_request(:get, "#{api_url}/recomendaciones/series")
+        .with(query: { chat_id: 141_733_544 })
+        .to_return(status: 401, body: { mensaje: 'Token invalido' }.to_json)
+    end
+
+    it 'levanta ErrorAutorizacionApi cuando un endpoint directo responde 401' do
+      stub_no_autorizado
+
+      expect { conector.obtener_recomendaciones(contenido: 'series', chat_id: 141_733_544) }
+        .to raise_error(ErrorAutorizacionApi, /Token invalido/)
+    end
+  end
+
   describe '#obtener_estado_registro' do
     it 'devuelve registro_exitoso cuando la API informa que el usuario esta registrado' do
       usuario_registrado
