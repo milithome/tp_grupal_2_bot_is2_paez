@@ -204,4 +204,17 @@ describe Sistema do
         .to eq(estado: :contenido_eliminado, mensaje: 'Eliminado')
     end
   end
+
+  describe '#obtener_detalles' do
+    before(:each) do
+      allow(conector_api)
+        .to receive(:obtener_detalles)
+        .with(id_contenido: 'P001')
+        .and_return({})
+    end
+
+    it 'obtiene los detalles mediante el conector de API' do
+      expect(sistema.obtener_detalles(id_contenido: 'P001')).to eq({})
+    end
+  end
 end
