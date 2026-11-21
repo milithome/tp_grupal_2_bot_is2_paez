@@ -62,8 +62,26 @@ describe Detalles do
         'Calificación: 8.0'
     end
 
+    let(:detalles_locales) do
+      {
+        'titulo' => 'Rocky',
+        'genero' => 'Drama',
+        'anio' => 1976
+      }
+    end
+
+    let(:texto_local_esperado) do
+      "Título: Rocky\n" \
+        "Género: Drama\n" \
+        'Año: 1976'
+    end
+
     it 'formatea los detalles de una película' do
       expect(described_class.texto(detalles)).to eq(texto_esperado)
+    end
+
+    it 'muestra únicamente título, género y año cuando no hay información extra' do
+      expect(described_class.texto(detalles_locales)).to eq(texto_local_esperado)
     end
   end
 
