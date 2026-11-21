@@ -343,7 +343,7 @@ def registro_inicio
         texto: nil
       }.to_json,
       headers: {
-        'HTTP_AUTH' => 'auth-token-de-prueba',
+        'AUTH' => 'auth-token-de-prueba',
         'Content-Type' => 'application/json'
       }
     )
@@ -361,7 +361,7 @@ def registro_email
         texto: 'usuario@gmail.com'
       }.to_json,
       headers: {
-        'HTTP_AUTH' => 'auth-token-de-prueba',
+        'AUTH' => 'auth-token-de-prueba',
         'Content-Type' => 'application/json'
       }
     )
@@ -379,7 +379,7 @@ def registro_nombre
         texto: 'Pepe Alvarez'
       }.to_json,
       headers: {
-        'HTTP_AUTH' => 'auth-token-de-prueba',
+        'AUTH' => 'auth-token-de-prueba',
         'Content-Type' => 'application/json'
       }
     )
@@ -397,7 +397,7 @@ def email_ya_registrado
         texto: 'usuario@gmail.com'
       }.to_json,
       headers: {
-        'HTTP_AUTH' => 'auth-token-de-prueba',
+        'AUTH' => 'auth-token-de-prueba',
         'Content-Type' => 'application/json'
       }
     )
@@ -415,7 +415,7 @@ def email_invalido
         texto: '123abc'
       }.to_json,
       headers: {
-        'HTTP_AUTH' => 'auth-token-de-prueba',
+        'AUTH' => 'auth-token-de-prueba',
         'Content-Type' => 'application/json'
       }
     )
@@ -433,7 +433,7 @@ def nombre_invalido
         texto: ''
       }.to_json,
       headers: {
-        'HTTP_AUTH' => 'auth-token-de-prueba',
+        'AUTH' => 'auth-token-de-prueba',
         'Content-Type' => 'application/json'
       }
     )
@@ -590,7 +590,7 @@ describe 'BotClient' do
 
   def stub_novedades(tipo, mensaje:, novedades: [])
     stub_request(:get, "#{api_url}/novedades")
-      .with(query: { tipo: tipo }, headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
+      .with(query: { tipo: tipo }, headers: { 'AUTH' => 'auth-token-de-prueba' })
       .to_return(
         status: 200,
         body: {
@@ -609,13 +609,13 @@ describe 'BotClient' do
     }
 
     stub_request(:get, "#{api_url}/recomendaciones/#{contenido}")
-      .with(query: { chat_id: chat_id }, headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
+      .with(query: { chat_id: chat_id }, headers: { 'AUTH' => 'auth-token-de-prueba' })
       .to_return(status: 200, body: cuerpo.to_json)
   end
 
   def stub_novedades_con_error(tipo)
     stub_request(:get, "#{api_url}/novedades")
-      .with(query: { tipo: tipo }, headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
+      .with(query: { tipo: tipo }, headers: { 'AUTH' => 'auth-token-de-prueba' })
       .to_return(status: 500, body: '')
   end
 
@@ -626,7 +626,7 @@ describe 'BotClient' do
     stub_request(:post, "#{api_url}/lista")
       .with(
         body: { chat_id: chat_id, id_contenido: id_contenido }.to_json,
-        headers: { 'HTTP_AUTH' => 'auth-token-de-prueba', 'Content-Type' => 'application/json' }
+        headers: { 'AUTH' => 'auth-token-de-prueba', 'Content-Type' => 'application/json' }
       )
       .to_return(
         status: 201,
@@ -638,7 +638,7 @@ describe 'BotClient' do
     stub_request(:post, "#{api_url}/lista")
       .with(
         body: { chat_id: chat_id, id_contenido: id_contenido }.to_json,
-        headers: { 'HTTP_AUTH' => 'auth-token-de-prueba', 'Content-Type' => 'application/json' }
+        headers: { 'AUTH' => 'auth-token-de-prueba', 'Content-Type' => 'application/json' }
       )
       .to_return(
         status: 409,
@@ -651,7 +651,7 @@ describe 'BotClient' do
 
   def stub_agregar_a_lista_con_error
     stub_request(:post, "#{api_url}/lista")
-      .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
+      .with(headers: { 'AUTH' => 'auth-token-de-prueba' })
       .to_return(status: 500, body: '')
   end
 
@@ -659,7 +659,7 @@ describe 'BotClient' do
     stub_request(:post, "#{api_url}/calificaciones")
       .with(
         body: { chat_id: 141_733_544, id_contenido: 'P1112', calificacion: 4 }.to_json,
-        headers: { 'HTTP_AUTH' => 'auth-token-de-prueba', 'Content-Type' => 'application/json' }
+        headers: { 'AUTH' => 'auth-token-de-prueba', 'Content-Type' => 'application/json' }
       )
       .to_return(
         status: 201,
@@ -670,7 +670,7 @@ describe 'BotClient' do
 
   def stub_calificacion_rechazada
     stub_request(:post, "#{api_url}/calificaciones")
-      .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
+      .with(headers: { 'AUTH' => 'auth-token-de-prueba' })
       .to_return(status: 400, body: { error: 'calificacion_invalida' }.to_json)
   end
 
@@ -695,7 +695,7 @@ describe 'BotClient' do
 
   def stub_estado_registro(estado)
     stub_request(:get, "#{api_url}/usuarios/#{chat_id}/registrado")
-      .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
+      .with(headers: { 'AUTH' => 'auth-token-de-prueba' })
       .to_return(
         status: 200,
         body: { estado: estado }.to_json,
@@ -705,7 +705,7 @@ describe 'BotClient' do
 
   def stub_request_con_token_invalido
     stub_request(:get, "#{api_url}/usuarios/#{chat_id}/registrado")
-      .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
+      .with(headers: { 'AUTH' => 'auth-token-de-prueba' })
       .to_return(status: 401, body: { mensaje: 'Token invalido' }.to_json)
   end
 
@@ -969,7 +969,7 @@ describe 'BotClient' do
 
   def stub_lista(chat_id, contenidos)
     stub_request(:get, "#{api_url}/lista/#{chat_id}")
-      .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
+      .with(headers: { 'AUTH' => 'auth-token-de-prueba' })
       .to_return(status: 200, body: { contenidos: contenidos }.to_json)
   end
 
@@ -1049,7 +1049,7 @@ describe 'BotClient' do
 
   it 'muestra un mensaje de error si no se puede eliminar' do # rubocop:disable RSpec/ExampleLength
     stub_request(:delete, "#{api_url}/lista/#{chat_id}/P1")
-      .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
+      .with(headers: { 'AUTH' => 'auth-token-de-prueba' })
       .to_return(status: 500, body: '{}')
     mensaje = then_i_get_text(token, MiLista::MENSAJE_ERROR)
     when_i_send_keyboard_updates(token, MiLista::TEXTO_MENU, 'mi_lista:eliminar:P1')
@@ -1107,13 +1107,13 @@ describe 'BotClient' do
 
   def stub_detalles(id_contenido)
     stub_request(:get, "#{api_url}/contenidos/#{id_contenido}/detalles")
-      .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
+      .with(headers: { 'AUTH' => 'auth-token-de-prueba' })
       .to_return(status: 200, body: detalles_de_prueba.to_json)
   end
 
   def stub_eliminar_de_lista(id_contenido, status, resultado, mensaje)
     stub_request(:delete, "#{api_url}/lista/#{chat_id}/#{id_contenido}")
-      .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
+      .with(headers: { 'AUTH' => 'auth-token-de-prueba' })
       .to_return(status: status, body: { resultado: resultado, mensaje: mensaje }.to_json)
   end
 end
