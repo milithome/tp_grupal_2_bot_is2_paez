@@ -105,6 +105,6 @@ class MiLista
   end
 
   def self.sistema
-    Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+    Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL'), token: ENV.fetch('TOKEN')))
   end
 end

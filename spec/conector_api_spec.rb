@@ -4,7 +4,7 @@ require_relative '../app/conector_api'
 
 describe ConectorApi do
   let(:api_url) { 'http://limay-api' }
-  let(:conector) { described_class.new(api_url: api_url) }
+  let(:conector) { described_class.new(api_url: api_url, token: 'auth-token-de-prueba') }
 
   let(:api_registro) do
     stub_request(:post, "#{api_url}/registro")

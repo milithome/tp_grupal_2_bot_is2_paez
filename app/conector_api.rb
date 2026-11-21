@@ -26,11 +26,11 @@ class ConectorApi # rubocop:disable Metrics/ClassLength
     miniseries
   ].freeze
 
-  def initialize(api_url:)
+  def initialize(api_url:, token:)
     @connection = Faraday.new(url: api_url) do |faraday|
       faraday.headers['Content-Type'] = 'application/json'
       faraday.headers['Accept'] = 'application/json'
-      faraday.headers['HTTP_AUTH'] = ENV.fetch('TOKEN', '')
+      faraday.headers['HTTP_AUTH'] = token
       faraday.use MiddlewareAutenticacionApi
     end
 

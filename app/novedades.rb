@@ -61,7 +61,7 @@ class Novedades
   end
 
   def self.consultar(tipo)
-    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL'), token: ENV.fetch('TOKEN')))
     sistema.obtener_novedades(tipo: tipo)
   end
 

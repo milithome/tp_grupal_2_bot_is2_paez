@@ -22,7 +22,7 @@ class Routes # rubocop:disable Metrics/ClassLength
 
   on_callback_data_pattern(/\Ainiciar_registro\z/) do |bot, message|
     bot.api.answer_callback_query(callback_query_id: message.id)
-    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL'), token: ENV.fetch('TOKEN')))
 
     resultado = sistema.registrar_usuario(chat_id: message.message.chat.id, texto: nil)
 
@@ -114,7 +114,7 @@ class Routes # rubocop:disable Metrics/ClassLength
   default { |bot, message| procesar_inicio(bot, message) }
 
   def self.procesar_inicio(bot, message)
-    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL'), token: ENV.fetch('TOKEN')))
     estado = sistema.obtener_estado_registro(chat_id: message.chat.id)
 
     case estado
@@ -130,7 +130,7 @@ class Routes # rubocop:disable Metrics/ClassLength
   end
 
   def self.procesar_registro(bot, message)
-    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL'), token: ENV.fetch('TOKEN')))
 
     resultado = sistema.registrar_usuario(chat_id: message.chat.id, texto: message.text)
 

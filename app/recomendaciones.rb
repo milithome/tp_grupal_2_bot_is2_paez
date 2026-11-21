@@ -50,7 +50,7 @@ class Recomendaciones
   end
 
   def self.obtener_recomendaciones(contenido, chat_id:)
-    Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+    Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL'), token: ENV.fetch('TOKEN')))
            .obtener_recomendaciones(contenido: contenido, chat_id: chat_id)
   end
 

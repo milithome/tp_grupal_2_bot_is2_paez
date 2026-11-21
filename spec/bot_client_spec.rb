@@ -479,14 +479,14 @@ end
 describe 'BotClient' do
   around(:each) do |example|
     api_url_original = ENV['API_URL']
-    auth_original = ENV['API_AUTH_TOKEN']
+    token_original = ENV['TOKEN']
     ENV['API_URL'] = 'http://limay-api'
     ENV['TOKEN'] = 'auth-token-de-prueba'
 
     example.run
   ensure
     ENV['API_URL'] = api_url_original
-    ENV['API_AUTH_TOKEN'] = auth_original
+    ENV['TOKEN'] = token_original
   end
 
   let(:app) { BotClient.new(token) }

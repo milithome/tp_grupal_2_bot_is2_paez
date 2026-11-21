@@ -146,6 +146,7 @@ describe MiLista do
 
     before(:each) do
       allow(ENV).to receive(:fetch).with('API_URL').and_return('http://api')
+      allow(ENV).to receive(:fetch).with('TOKEN').and_return('token-de-prueba')
       allow(ConectorApi).to receive(:new).and_return(double)
       allow(Sistema).to receive(:new).and_return(sistema)
     end
