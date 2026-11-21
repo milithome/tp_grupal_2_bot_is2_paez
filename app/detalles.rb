@@ -1,4 +1,8 @@
+require_relative './sistema'
+require_relative './conector_api'
+
 class Detalles
+  PREFIJO_CALLBACK = 'detalles:'.freeze
   def self.texto(detalles)
     lineas = [
       "Título: #{detalles.fetch('titulo')}",
@@ -18,6 +22,20 @@ class Detalles
     return if valor.nil? || valor.to_s.strip.empty?
 
     lineas << "#{etiqueta}: #{valor}"
+  end
+
+  def self.mostrar(bot, message)
+    id_contenido = message.data.delete_prefix(PREFIJO_CALLBACK)
+    detalles = sistema.obtener_detalles(id_contenido: id_contenido)
+
+    bot.api.send_message(
+      chat_id: message.message.chat.id,
+      text: texto(detalles)
+    )
+  end
+
+  def self.sistema
+    Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
   end
 
   private_class_method :agregar
