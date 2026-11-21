@@ -3,6 +3,8 @@ require "#{File.dirname(__FILE__)}/../app/routes"
 require 'semantic_logger'
 
 class BotClient
+  ERROR_AUTH = 'Error al conectar con servidor.'.freeze
+
   def initialize(token = ENV['TELEGRAM_TOKEN'], log_level = ENV['LOG_LEVEL'] || 'error', log_url = ENV['LOG_URL'])
     @token = token
     @username = ENV['TELEGRAM_USERNAME']
@@ -59,12 +61,30 @@ class BotClient
     Routes.new.handle(bot, message)
   rescue Telegram::Bot::Exceptions::ResponseError => e
     @logger.warn("Telegram rechazó una actualización: #{e.message}")
+  rescue ErrorAutorizacionApi => e
+    @logger.error("API rechazó el token: #{e.message}")
+    enviar_error_autorizacion(bot, message)
   rescue ErrorConexionApi, ErrorRespuestaApi => e
     @logger.error("Error al comunicarse con la API: #{e.message}")
   rescue StandardError => e
     @logger.error(
       "Error procesando actualización: #{e.class}: #{e.message}"
     )
+  end
+
+  def enviar_error_autorizacion(bot, message)
+    bot.api.send_message(chat_id: chat_id_de(message), text: ERROR_AUTH)
+  rescue Telegram::Bot::Exceptions::ResponseError
+    nil
+  end
+
+  def chat_id_de(message)
+    case message
+    when Telegram::Bot::Types::CallbackQuery
+      message.message.chat.id
+    else
+      message.chat.id
+    end
   end
 
   def generate_correlation_id(message)

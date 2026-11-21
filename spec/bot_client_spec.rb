@@ -479,11 +479,14 @@ end
 describe 'BotClient' do
   around(:each) do |example|
     api_url_original = ENV['API_URL']
+    auth_original = ENV['API_AUTH_TOKEN']
     ENV['API_URL'] = 'http://limay-api'
+    ENV['TOKEN'] = 'auth-token-de-prueba'
 
     example.run
   ensure
     ENV['API_URL'] = api_url_original
+    ENV['API_AUTH_TOKEN'] = auth_original
   end
 
   let(:app) { BotClient.new(token) }
@@ -1059,8 +1062,7 @@ describe 'BotClient' do
     assert_respuesta_valida(mensaje)
   end
 
-  it 'muestra un error genérico cuando la API responde 401' do # rubocop:disable RSpec/ExampleLength
-    skip('Pending')
+  it 'muestra un error genérico cuando la API responde 401' do
     stub_request_con_token_invalido
 
     when_i_send_text(token, '/start')
