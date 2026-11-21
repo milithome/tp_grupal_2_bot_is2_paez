@@ -35,4 +35,13 @@ describe ConectorDetalles do
       conector.obtener_detalles(id_contenido: id_contenido)
     end.to raise_error(ErrorRespuestaApi, /404/)
   end
+
+  it 'levanta ErrorConexionApi si falla la conexión' do
+    stub_request(:get, "#{api_url}/contenidos/#{id_contenido}/detalles")
+      .to_raise(Faraday::ConnectionFailed.new('boom'))
+
+    expect do
+      conector.obtener_detalles(id_contenido: id_contenido)
+    end.to raise_error(ErrorConexionApi, /boom/)
+  end
 end
