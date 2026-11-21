@@ -34,6 +34,13 @@ describe Lista do
     it 'arma un botón para agregar el contenido a la lista' do
       expect([boton.text, boton.callback_data]).to eq(['Agregar a mi lista', 'lista:agregar:P001'])
     end
+
+    it 'arma un botón para ver los detalles del contenido' do
+      boton_detalles = described_class.teclado('P001').inline_keyboard.flatten.last
+
+      expect([boton_detalles.text, boton_detalles.callback_data])
+        .to eq(['Detalles', 'detalles:P001'])
+    end
   end
 
   describe '.procesar' do
