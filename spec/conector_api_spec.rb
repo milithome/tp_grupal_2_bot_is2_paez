@@ -493,4 +493,26 @@ describe ConectorApi do
       expect { eliminar }.to raise_error(ErrorConexionApi, /boom/)
     end
   end
+
+  describe '#obtener_detalles' do
+    let(:id_contenido) { 'P001' }
+
+    let(:detalles_esperados) do
+      {
+        'titulo' => 'La odisea',
+        'genero' => 'Drama',
+        'anio' => 2026,
+        'resumen' => 'Resumen de prueba en inglés',
+        'actores' => 'Actor Uno, Actriz Dos',
+        'calificacion' => '8.0'
+      }
+    end
+
+    it 'obtiene los detalles mediante el conector de detalles' do
+      stub_request(:get, "#{api_url}/contenidos/#{id_contenido}/detalles")
+        .to_return(status: 200, body: detalles_esperados.to_json)
+
+      expect(conector.obtener_detalles(id_contenido: id_contenido)).to eq(detalles_esperados)
+    end
+  end
 end

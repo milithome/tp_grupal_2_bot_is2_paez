@@ -3,6 +3,7 @@ require 'json'
 require 'debug'
 require "#{File.dirname(__FILE__)}/conector_calificaciones"
 require "#{File.dirname(__FILE__)}/conector_lista"
+require "#{File.dirname(__FILE__)}/conector_detalles"
 
 class ConectorApi # rubocop:disable Metrics/ClassLength
   ESTADOS_REGISTRO = %w[
@@ -32,6 +33,7 @@ class ConectorApi # rubocop:disable Metrics/ClassLength
 
     @calificaciones = ConectorCalificaciones.new(@connection)
     @lista = ConectorLista.new(@connection)
+    @detalles = ConectorDetalles.new(@connection)
   end
 
   def registrar_usuario(chat_id:, texto:)
@@ -97,6 +99,10 @@ class ConectorApi # rubocop:disable Metrics/ClassLength
 
   def obtener_contenidos(chat_id:)
     @lista.obtener_contenidos(chat_id: chat_id)
+  end
+
+  def obtener_detalles(id_contenido:)
+    @detalles.obtener_detalles(id_contenido: id_contenido)
   end
 
   private
