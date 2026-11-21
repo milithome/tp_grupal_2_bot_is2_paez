@@ -14,6 +14,7 @@ describe ConectorApi do
           texto: 'Hola'
         }.to_json,
         headers: {
+          'HTTP_AUTH' => 'auth-token-de-prueba',
           'Content-Type' => 'application/json'
         }
       )
@@ -31,6 +32,7 @@ describe ConectorApi do
           texto: 'usuario@gmail.com'
         }.to_json,
         headers: {
+          'HTTP_AUTH' => 'auth-token-de-prueba',
           'Content-Type' => 'application/json'
         }
       )
@@ -48,6 +50,7 @@ describe ConectorApi do
           texto: '123abc'
         }.to_json,
         headers: {
+          'HTTP_AUTH' => 'auth-token-de-prueba',
           'Content-Type' => 'application/json'
         }
       )
@@ -65,6 +68,7 @@ describe ConectorApi do
           texto: ''
         }.to_json,
         headers: {
+          'HTTP_AUTH' => 'auth-token-de-prueba',
           'Content-Type' => 'application/json'
         }
       )
@@ -76,6 +80,7 @@ describe ConectorApi do
 
   def usuario_registrado
     stub_request(:get, "#{api_url}/usuarios/141733544/registrado")
+      .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
       .to_return(
         status: 200,
         body: { estado: 'registro_exitoso' }.to_json
@@ -84,6 +89,7 @@ describe ConectorApi do
 
   def usuario_no_registrado
     stub_request(:get, "#{api_url}/usuarios/141733544/registrado")
+      .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
       .to_return(
         status: 200,
         body: { estado: 'registro_no_iniciado' }.to_json
@@ -128,7 +134,7 @@ describe ConectorApi do
 
     def stub_novedades(tipo:, novedades:, mensaje:)
       stub_request(:get, "#{api_url}/novedades")
-        .with(query: { tipo: tipo })
+        .with(query: { tipo: tipo }, headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
         .to_return(
           status: 200,
           body: {
@@ -159,7 +165,7 @@ describe ConectorApi do
 
     it 'levanta ErrorRespuestaApi si la API responde con error' do
       stub_request(:get, "#{api_url}/novedades")
-        .with(query: { tipo: 'miniseries' })
+        .with(query: { tipo: 'miniseries' }, headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
         .to_return(status: 500, body: '')
 
       expect { conector.obtener_novedades(tipo: 'miniseries') }
@@ -175,7 +181,7 @@ describe ConectorApi do
 
     it 'levanta ErrorRespuestaApi si el JSON es inválido' do
       stub_request(:get, "#{api_url}/novedades")
-        .with(query: { tipo: 'peliculas' })
+        .with(query: { tipo: 'peliculas' }, headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
         .to_return(status: 200, body: 'esto no es json')
 
       expect { conector.obtener_novedades(tipo: 'peliculas') }
@@ -189,7 +195,7 @@ describe ConectorApi do
 
     it 'levanta ErrorConexionApi si falla la conexión' do
       stub_request(:get, "#{api_url}/novedades")
-        .with(query: { tipo: 'peliculas' })
+        .with(query: { tipo: 'peliculas' }, headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
         .to_raise(Faraday::ConnectionFailed.new('boom'))
 
       expect { conector.obtener_novedades(tipo: 'peliculas') }
@@ -208,13 +214,13 @@ describe ConectorApi do
 
     def stub_recomendaciones
       stub_request(:get, "#{api_url}/recomendaciones/series")
-        .with(query: { chat_id: 141_733_544 })
+        .with(query: { chat_id: 141_733_544 }, headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
         .to_return(status: 200, body: recomendaciones.to_json)
     end
 
     def stub_recomendaciones_con_error
       stub_request(:get, "#{api_url}/recomendaciones/series")
-        .with(query: { chat_id: 141_733_544 })
+        .with(query: { chat_id: 141_733_544 }, headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
         .to_return(status: 500, body: '')
     end
 
@@ -234,7 +240,7 @@ describe ConectorApi do
 
     it 'levanta ErrorConexionApi si falla la conexión' do
       stub_request(:get, "#{api_url}/recomendaciones/series")
-        .with(query: { chat_id: 141_733_544 })
+        .with(query: { chat_id: 141_733_544 }, headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
         .to_raise(Faraday::ConnectionFailed.new('boom'))
 
       expect { conector.obtener_recomendaciones(contenido: 'series', chat_id: 141_733_544) }
@@ -245,7 +251,7 @@ describe ConectorApi do
   describe 'respuestas 401' do
     def stub_no_autorizado
       stub_request(:get, "#{api_url}/recomendaciones/series")
-        .with(query: { chat_id: 141_733_544 })
+        .with(query: { chat_id: 141_733_544 }, headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
         .to_return(status: 401, body: { mensaje: 'Token invalido' }.to_json)
     end
 
@@ -294,7 +300,7 @@ describe ConectorApi do
             id_contenido: id_contenido,
             calificacion: calificacion
           }.to_json,
-          headers: { 'Content-Type' => 'application/json' }
+          headers: { 'HTTP_AUTH' => 'auth-token-de-prueba', 'Content-Type' => 'application/json' }
         )
         .to_return(status: status, body: body.to_json)
     end
@@ -346,6 +352,7 @@ describe ConectorApi do
 
     it 'levanta ErrorRespuestaApi si el JSON es inválido' do
       stub_request(:post, "#{api_url}/calificaciones")
+        .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
         .to_return(status: 201, body: 'esto no es json')
 
       expect { calificar }.to raise_error(ErrorRespuestaApi, /JSON inválida/)
@@ -353,6 +360,7 @@ describe ConectorApi do
 
     it 'levanta ErrorConexionApi si falla la conexión' do
       stub_request(:post, "#{api_url}/calificaciones")
+        .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
         .to_raise(Faraday::ConnectionFailed.new('boom'))
 
       expect { calificar }.to raise_error(ErrorConexionApi, /boom/)
@@ -386,7 +394,7 @@ describe ConectorApi do
             chat_id: chat_id,
             id_contenido: id_contenido
           }.to_json,
-          headers: { 'Content-Type' => 'application/json' }
+          headers: { 'HTTP_AUTH' => 'auth-token-de-prueba', 'Content-Type' => 'application/json' }
         )
         .to_return(status: status, body: body.to_json)
     end
@@ -430,6 +438,7 @@ describe ConectorApi do
 
     it 'levanta ErrorRespuestaApi si el JSON es inválido' do
       stub_request(:post, "#{api_url}/lista")
+        .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
         .to_return(status: 201, body: 'esto no es json')
 
       expect { agregar_a_lista }.to raise_error(ErrorRespuestaApi, /JSON inválida/)
@@ -437,6 +446,7 @@ describe ConectorApi do
 
     it 'levanta ErrorConexionApi si falla la conexión' do
       stub_request(:post, "#{api_url}/lista")
+        .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
         .to_raise(Faraday::ConnectionFailed.new('boom'))
 
       expect { agregar_a_lista }.to raise_error(ErrorConexionApi, /boom/)
@@ -457,6 +467,7 @@ describe ConectorApi do
 
     def stub_eliminar(status:, body:)
       stub_request(:delete, "#{api_url}/lista/#{chat_id}/#{id_contenido}")
+        .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
         .to_return(status: status, body: body.to_json)
     end
 
@@ -496,6 +507,7 @@ describe ConectorApi do
 
     it 'levanta ErrorRespuestaApi si el JSON es inválido' do
       stub_request(:delete, "#{api_url}/lista/#{chat_id}/#{id_contenido}")
+        .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
         .to_return(status: 200, body: 'esto no es json')
 
       expect { eliminar }.to raise_error(ErrorRespuestaApi, /JSON inválida/)
@@ -503,6 +515,7 @@ describe ConectorApi do
 
     it 'levanta ErrorConexionApi si falla la conexión' do
       stub_request(:delete, "#{api_url}/lista/#{chat_id}/#{id_contenido}")
+        .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
         .to_raise(Faraday::ConnectionFailed.new('boom'))
 
       expect { eliminar }.to raise_error(ErrorConexionApi, /boom/)
@@ -525,6 +538,7 @@ describe ConectorApi do
 
     it 'obtiene los detalles mediante el conector de detalles' do
       stub_request(:get, "#{api_url}/contenidos/#{id_contenido}/detalles")
+        .with(headers: { 'HTTP_AUTH' => 'auth-token-de-prueba' })
         .to_return(status: 200, body: detalles_esperados.to_json)
 
       expect(conector.obtener_detalles(id_contenido: id_contenido)).to eq(detalles_esperados)
