@@ -1045,6 +1045,39 @@ describe 'BotClient' do
     expect(mensaje).to have_been_requested.once
   end
 
+  it 'muestra los detalles de un contenido' do
+    stub_detalles('P001')
+    mensaje = then_i_get_text(token, texto_detalles)
+    when_i_send_keyboard_updates(token, 'Detalles', 'detalles:P001')
+
+    assert_respuesta_valida(mensaje)
+  end
+
+  def detalles_de_prueba
+    {
+      titulo: 'La odisea',
+      genero: 'Drama',
+      anio: 2026,
+      resumen: 'Resumen de prueba en inglés',
+      actores: 'Actor Uno, Actriz Dos',
+      calificacion: '8.0'
+    }
+  end
+
+  def texto_detalles
+    "Título: La odisea\n" \
+      "Género: Drama\n" \
+      "Año: 2026\n" \
+      "Resumen (en inglés): Resumen de prueba en inglés\n" \
+      "Actores: Actor Uno, Actriz Dos\n" \
+      'Calificación: 8.0'
+  end
+
+  def stub_detalles(id_contenido)
+    stub_request(:get, "#{api_url}/contenidos/#{id_contenido}/detalles")
+      .to_return(status: 200, body: detalles_de_prueba.to_json)
+  end
+
   def stub_eliminar_de_lista(id_contenido, status, resultado, mensaje)
     stub_request(:delete, "#{api_url}/lista/#{chat_id}/#{id_contenido}")
       .to_return(status: status, body: { resultado: resultado, mensaje: mensaje }.to_json)
