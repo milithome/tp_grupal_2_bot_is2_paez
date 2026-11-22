@@ -51,6 +51,15 @@ describe MiLista do
       expect([boton.text, boton.callback_data])
         .to eq(['Eliminar de mi lista', 'mi_lista:eliminar:P1'])
     end
+
+    it 'arma un botón para ver los detalles del contenido' do
+      boton_detalles = described_class.teclado_opciones('P1')
+                                      .inline_keyboard
+                                      .flatten
+                                      .last
+
+      expect([boton_detalles.text, boton_detalles.callback_data]).to eq(['Detalles', 'detalles:P1'])
+    end
   end
 
   describe '.abrir_opciones' do
@@ -137,6 +146,7 @@ describe MiLista do
 
     before(:each) do
       allow(ENV).to receive(:fetch).with('API_URL').and_return('http://api')
+      allow(ENV).to receive(:fetch).with('TOKEN').and_return('token-de-prueba')
       allow(ConectorApi).to receive(:new).and_return(double)
       allow(Sistema).to receive(:new).and_return(sistema)
     end

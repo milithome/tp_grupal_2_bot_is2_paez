@@ -11,6 +11,7 @@ require "#{File.dirname(__FILE__)}/bienvenida"
 require "#{File.dirname(__FILE__)}/recomendaciones"
 require "#{File.dirname(__FILE__)}/lista"
 require "#{File.dirname(__FILE__)}/mi_lista"
+require "#{File.dirname(__FILE__)}/detalles"
 
 MENSAJE_ERROR_API = 'No pude comunicarme con el servicio. Intentá nuevamente en unos instantes.'.freeze
 
@@ -21,7 +22,7 @@ class Routes # rubocop:disable Metrics/ClassLength
 
   on_callback_data_pattern(/\Ainiciar_registro\z/) do |bot, message|
     bot.api.answer_callback_query(callback_query_id: message.id)
-    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL'), token: ENV.fetch('TOKEN')))
 
     resultado = sistema.registrar_usuario(chat_id: message.message.chat.id, texto: nil)
 
@@ -68,6 +69,16 @@ class Routes # rubocop:disable Metrics/ClassLength
     Lista.procesar(bot, message)
   end
 
+  on_callback_data_pattern(/\Adetalles:[PMS]\d+\z/) do |bot, message|
+    bot.api.answer_callback_query(callback_query_id: message.id)
+    Detalles.mostrar(bot, message)
+  rescue ErrorConexionApi, ErrorRespuestaApi
+    bot.api.send_message(
+      chat_id: message.message.chat.id,
+      text: MENSAJE_ERROR_API
+    )
+  end
+
   on_callback_data_pattern(/\Amenu_(mi_lista)\z/) do |bot, message|
     bot.api.answer_callback_query(callback_query_id: message.id)
     MiLista.procesar(bot, message)
@@ -103,7 +114,7 @@ class Routes # rubocop:disable Metrics/ClassLength
   default { |bot, message| procesar_inicio(bot, message) }
 
   def self.procesar_inicio(bot, message)
-    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL'), token: ENV.fetch('TOKEN')))
     estado = sistema.obtener_estado_registro(chat_id: message.chat.id)
 
     case estado
@@ -119,7 +130,7 @@ class Routes # rubocop:disable Metrics/ClassLength
   end
 
   def self.procesar_registro(bot, message)
-    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+    sistema = Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL'), token: ENV.fetch('TOKEN')))
 
     resultado = sistema.registrar_usuario(chat_id: message.chat.id, texto: message.text)
 

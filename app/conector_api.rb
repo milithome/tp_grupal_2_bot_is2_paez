@@ -3,6 +3,8 @@ require 'json'
 require 'debug'
 require "#{File.dirname(__FILE__)}/conector_calificaciones"
 require "#{File.dirname(__FILE__)}/conector_lista"
+require "#{File.dirname(__FILE__)}/conector_detalles"
+require "#{File.dirname(__FILE__)}/middleware_autenticacion_api"
 
 class ConectorApi # rubocop:disable Metrics/ClassLength
   ESTADOS_REGISTRO = %w[
@@ -24,14 +26,17 @@ class ConectorApi # rubocop:disable Metrics/ClassLength
     miniseries
   ].freeze
 
-  def initialize(api_url:)
+  def initialize(api_url:, token:)
     @connection = Faraday.new(url: api_url) do |faraday|
       faraday.headers['Content-Type'] = 'application/json'
       faraday.headers['Accept'] = 'application/json'
+      faraday.headers['Authorization'] = token
+      faraday.use MiddlewareAutenticacionApi
     end
 
     @calificaciones = ConectorCalificaciones.new(@connection)
     @lista = ConectorLista.new(@connection)
+    @detalles = ConectorDetalles.new(@connection)
   end
 
   def registrar_usuario(chat_id:, texto:)
@@ -99,6 +104,10 @@ class ConectorApi # rubocop:disable Metrics/ClassLength
     @lista.obtener_contenidos(chat_id: chat_id)
   end
 
+  def obtener_detalles(id_contenido:)
+    @detalles.obtener_detalles(id_contenido: id_contenido)
+  end
+
   private
 
   def validar_estado_registro(estado)
@@ -156,3 +165,4 @@ end
 
 class ErrorConexionApi < StandardError; end
 class ErrorRespuestaApi < StandardError; end
+class ErrorAutorizacionApi < StandardError; end

@@ -10,6 +10,8 @@ class MiLista
   PREFIJO_CONTENIDO = 'mi_lista:contenido:'.freeze
   PREFIJO_ELIMINAR = 'mi_lista:eliminar:'.freeze
   MENSAJE_ERROR = 'No se pudo eliminar el contenido de tu lista. Intentá nuevamente.'.freeze
+  TEXTO_BOTON_DETALLES = 'Detalles'.freeze
+  PREFIJO_DETALLES = 'detalles:'.freeze
 
   def self.procesar(bot, message)
     chat_id = message.message.chat.id
@@ -42,12 +44,19 @@ class MiLista
   end
 
   def self.teclado_opciones(id_contenido)
-    boton = Telegram::Bot::Types::InlineKeyboardButton.new(
+    boton_eliminar = Telegram::Bot::Types::InlineKeyboardButton.new(
       text: TEXTO_BOTON_ELIMINAR,
       callback_data: "#{PREFIJO_ELIMINAR}#{id_contenido}"
     )
 
-    Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: [[boton]])
+    boton_detalles = Telegram::Bot::Types::InlineKeyboardButton.new(
+      text: TEXTO_BOTON_DETALLES,
+      callback_data: "#{PREFIJO_DETALLES}#{id_contenido}"
+    )
+
+    Telegram::Bot::Types::InlineKeyboardMarkup.new(
+      inline_keyboard: [[boton_eliminar, boton_detalles]]
+    )
   end
 
   def self.abrir_opciones(bot, message)
@@ -96,6 +105,6 @@ class MiLista
   end
 
   def self.sistema
-    Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+    Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL'), token: ENV.fetch('TOKEN')))
   end
 end

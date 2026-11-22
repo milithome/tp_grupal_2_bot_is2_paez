@@ -7,14 +7,23 @@ class Lista
   TEXTO_BOTON = 'Agregar a mi lista'.freeze
   MENSAJE_ERROR = 'No se pudo agregar el contenido a tu lista. Intentá nuevamente.'.freeze
   TEXTO_OPCIONES = 'Opciones'.freeze
+  TEXTO_BOTON_DETALLES = 'Detalles'.freeze
+  PREFIJO_DETALLES = 'detalles:'.freeze
 
   def self.teclado(id_contenido)
-    boton = Telegram::Bot::Types::InlineKeyboardButton.new(
+    boton_agregar = Telegram::Bot::Types::InlineKeyboardButton.new(
       text: TEXTO_BOTON,
       callback_data: "lista:agregar:#{id_contenido}"
     )
 
-    Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: [[boton]])
+    boton_detalles = Telegram::Bot::Types::InlineKeyboardButton.new(
+      text: TEXTO_BOTON_DETALLES,
+      callback_data: "#{PREFIJO_DETALLES}#{id_contenido}"
+    )
+
+    Telegram::Bot::Types::InlineKeyboardMarkup.new(
+      inline_keyboard: [[boton_agregar, boton_detalles]]
+    )
   end
 
   def self.procesar(bot, message)
@@ -66,7 +75,7 @@ class Lista
   end
 
   def self.sistema
-    Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL')))
+    Sistema.new(ConectorApi.new(api_url: ENV.fetch('API_URL'), token: ENV.fetch('TOKEN')))
   end
 
   def self.enviar_error(bot, message)

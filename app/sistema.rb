@@ -59,6 +59,10 @@ class Sistema
     @conector_api.obtener_contenidos(chat_id: chat_id)
   end
 
+  def obtener_detalles(id_contenido:)
+    @conector_api.obtener_detalles(id_contenido: id_contenido)
+  end
+
   private
 
   def nombre_para(recomendacion)
